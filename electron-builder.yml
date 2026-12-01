@@ -1,0 +1,86 @@
+appId: com.bellvocal.parlor
+productName: b3ll
+copyright: © 2026 Rose Tudor
+directories:
+  output: release
+  buildResources: build
+files:
+  - electron/**/*
+  - src/**/*
+  - package.json
+  - "!**/*.map"
+  - "!**/.DS_Store"
+asar: true
+compression: normal
+mac:
+  category: public.app-category.education
+  icon: build/icon.png
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    NSMicrophoneUsageDescription: Bell listens only while you record a take. The audio is measured locally and never leaves this device.
+    NSHighResolutionCapable: true
+    LSApplicationCategoryType: public.app-category.education
+    LSMinimumSystemVersion: "13.0"
+    ITSAppUsesNonExemptEncryption: false
+    NSHumanReadableCopyright: © 2026 Rose Tudor. All rights reserved.
+afterPack: scripts/after-pack.cjs
+extraResources:
+  - from: build/PrivacyInfo.xcprivacy
+    to: PrivacyInfo.xcprivacy
+mas:
+  category: public.app-category.education
+  icon: build/icon.png
+  hardenedRuntime: false
+  entitlements: build/entitlements.mas.plist
+  entitlementsInherit: build/entitlements.mas.inherit.plist
+  extendInfo:
+    NSMicrophoneUsageDescription: Bell listens only while you record a take. The audio is measured locally and never leaves this device.
+    NSHighResolutionCapable: true
+    LSApplicationCategoryType: public.app-category.education
+    LSMinimumSystemVersion: "13.0"
+    ITSAppUsesNonExemptEncryption: false
+    NSHumanReadableCopyright: © 2026 Rose Tudor. All rights reserved.
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: build/icon.ico
+linux:
+  category: Education
+  icon: build/icons
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+dmg:
+  title: b3ll
+  window:
+    width: 560
+    height: 380
+  contents:
+    - x: 150
+      y: 190
+      type: file
+    - x: 410
+      y: 190
+      type: link
+      path: /Applications

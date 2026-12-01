@@ -1,0 +1,32 @@
+{
+  "name": "b3ll — Vocal Practice Parlor",
+  "short_name": "b3ll",
+  "description": "A dim, handmade offline vocal practice parlor with real-time pitch, resonance, and vocal weight feedback. Zero cloud, zero tracking.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d0818",
+  "theme_color": "#0d0818",
+  "categories": ["education", "music", "utilities"],
+  "icons": [
+    {
+      "src": "assets/bell-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

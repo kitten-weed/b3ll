@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="room" cx="0.5" cy="0.42" r="0.72">
+      <stop offset="0" stop-color="#2d1734"/>
+      <stop offset="0.55" stop-color="#150d20"/>
+      <stop offset="1" stop-color="#08050f"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#ffd7ef"/>
+      <stop offset="0.26" stop-color="#ff9ad8"/>
+      <stop offset="0.68" stop-color="#a44c8d"/>
+      <stop offset="1" stop-color="#ff58bb"/>
+    </linearGradient>
+    <linearGradient id="socket" x1="0.18" y1="0" x2="0.82" y2="1">
+      <stop offset="0" stop-color="#2b1738"/>
+      <stop offset="0.44" stop-color="#160b23"/>
+      <stop offset="1" stop-color="#080410"/>
+    </linearGradient>
+    <linearGradient id="bell" x1="0.22" y1="0.05" x2="0.72" y2="0.95">
+      <stop offset="0" stop-color="#fff0fa"/>
+      <stop offset="0.18" stop-color="#ffd0ea"/>
+      <stop offset="0.58" stop-color="#ff9ad8"/>
+      <stop offset="1" stop-color="#c45a9f"/>
+    </linearGradient>
+    <linearGradient id="bellLip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc3e8"/>
+      <stop offset="1" stop-color="#a74684"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d3fff6"/>
+      <stop offset="1" stop-color="#59bdb6"/>
+    </linearGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1.2" fill="#000000" opacity="0.22"/>
+    </pattern>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="bellShadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#05020a" flood-opacity="0.82"/>
+    </filter>
+  </defs>
+
+  <!-- macOS tile -->
+  <rect width="1024" height="1024" rx="224" fill="url(#room)"/>
+  <rect width="1024" height="1024" rx="224" fill="url(#scan)" opacity="0.42"/>
+
+  <!-- Quiet room lights behind the plaque -->
+  <circle cx="512" cy="430" r="300" fill="#ff58bb" opacity="0.08" filter="url(#glow)"/>
+  <circle cx="512" cy="720" r="240" fill="#79d8d2" opacity="0.05" filter="url(#glow)"/>
+
+  <!-- Outer hex lip -->
+  <path d="M512 124 L858 324 L858 700 L512 900 L166 700 L166 324 Z"
+        fill="#ff58bb" opacity="0.18" filter="url(#glow)"/>
+  <path d="M512 124 L858 324 L858 700 L512 900 L166 700 L166 324 Z"
+        fill="url(#rim)" stroke="#ffd0ea" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Recessed socket -->
+  <path d="M512 154 L830 338 L830 686 L512 870 L194 686 L194 338 Z"
+        fill="url(#socket)" stroke="#3a1734" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M512 154 L830 338 L830 686 L512 870 L194 686 L194 338 Z"
+        fill="none" stroke="#05020a" stroke-width="24" opacity="0.68" stroke-linejoin="round"/>
+  <path d="M512 168 L816 344 L816 680 L512 856 L208 680 L208 344 Z"
+        fill="none" stroke="#ff9ad8" stroke-width="2.5" opacity="0.30" stroke-linejoin="round"/>
+
+  <!-- Inner groove, same six-sided grammar as the HUD controls -->
+  <path d="M512 202 L786 360 L786 664 L512 822 L238 664 L238 360 Z"
+        fill="none" stroke="#79d8d2" stroke-width="2.4" opacity="0.20" stroke-linejoin="round"/>
+  <path d="M512 224 L770 372 L770 652 L512 800 L254 652 L254 372 Z"
+        fill="none" stroke="#ff9ad8" stroke-width="1.5" opacity="0.16" stroke-linejoin="round"/>
+
+  <!-- Engraved bell: dark keyline, pale metal, mint clapper -->
+  <g filter="url(#bellShadow)">
+    <path d="M484 360 C484 324 540 324 540 360"
+          fill="none" stroke="#2a1026" stroke-width="26" stroke-linecap="round"/>
+    <path d="M484 360 C484 324 540 324 540 360"
+          fill="none" stroke="url(#bell)" stroke-width="14" stroke-linecap="round"/>
+
+    <path d="M368 622
+             C378 522 405 446 456 410
+             C480 393 493 378 499 356
+             L525 356
+             C531 378 544 393 568 410
+             C619 446 646 522 656 622 Z"
+          fill="url(#bell)" stroke="#2a1026" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M390 604
+             C400 512 424 454 472 424
+             C492 411 505 396 512 380
+             C519 396 532 411 552 424
+             C600 454 624 512 634 604 Z"
+          fill="none" stroke="#fff5fb" stroke-width="7" opacity="0.45" stroke-linecap="round"/>
+
+    <path d="M308 618 H716
+             C744 618 760 640 752 666
+             C744 692 724 706 694 706 H330
+             C300 706 280 692 272 666
+             C264 640 280 618 308 618 Z"
+          fill="url(#bellLip)" stroke="#2a1026" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M306 626 H714" fill="none" stroke="#2a1026" stroke-width="9" opacity="0.72" stroke-linecap="round"/>
+    <path d="M326 680 H698" fill="none" stroke="#fff0fa" stroke-width="4" opacity="0.34" stroke-linecap="round"/>
+
+    <circle cx="512" cy="756" r="34" fill="url(#mint)" stroke="#2a1026" stroke-width="10"/>
+    <circle cx="512" cy="756" r="12" fill="#0b1220" opacity="0.52"/>
+  </g>
+
+  <!-- Two carved voice ticks keep the bell legible at 16 px -->
+  <g stroke="#79d8d2" stroke-linecap="round" opacity="0.52">
+    <path d="M286 466 C266 492 256 520 256 548" fill="none" stroke-width="8"/>
+    <path d="M312 486 C300 504 294 524 294 546" fill="none" stroke-width="6"/>
+    <path d="M738 466 C758 492 768 520 768 548" fill="none" stroke-width="8"/>
+    <path d="M712 486 C724 504 730 524 730 546" fill="none" stroke-width="6"/>
+  </g>
+
+  <!-- Rim studs -->
+  <circle cx="512" cy="139" r="5" fill="#ffe0f3"/>
+  <circle cx="512" cy="885" r="5" fill="#ffe0f3"/>
+  <circle cx="180" cy="337" r="4.5" fill="#ffc3e8" opacity="0.8"/>
+  <circle cx="844" cy="337" r="4.5" fill="#ffc3e8" opacity="0.8"/>
+</svg>

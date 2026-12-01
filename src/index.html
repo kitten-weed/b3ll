@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<title>b3ll — Vocal Practice Parlor</title>
+<meta name="theme-color" content="#0d0818" />
+<meta name="description" content="A dim, handmade offline vocal practice parlor. Zero cloud, zero tracking." />
+<link rel="icon" href="assets/bell-icon.svg" type="image/svg+xml" />
+<link rel="manifest" href="manifest.webmanifest" />
+<script src="vendor/three.min.js"></script>
+<link rel="stylesheet" href="styles.css?v=12" />
+</head>
+<body>
+
+<div class="mac-window">
+  <!-- macOS titlebar. Native traffic lights sit over the spacer in the app. -->
+  <header class="mac-titlebar" id="titlebar">
+    <div class="mac-traffic-space">
+      <div class="mac-controls mac-dots" aria-hidden="true">
+        <div class="mac-dot close" data-dot="replay" title="Replay arrival"></div>
+        <div class="mac-dot min"></div>
+        <div class="mac-dot zoom"></div>
+      </div>
+    </div>
+    <div class="mac-actions">
+      <button class="title-btn hud-hex" id="btnReplayIntro" type="button" aria-label="Replay arrival" title="Replay arrival">
+        <span class="hud-hex-face"><span class="hud-hex-inner">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M3.2 6.1A5.2 5.2 0 1 1 3 9.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+            <path d="M3.1 2.6v3.7h3.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+          </svg>
+        </span></span>
+      </button>
+      <button class="title-btn hud-hex" id="btnSettings" type="button" aria-label="Settings and field guide" title="Settings (⌘,)">
+        <span class="hud-hex-face"><span class="hud-hex-inner">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <circle cx="8" cy="8" r="5.1" fill="none" stroke="currentColor" stroke-width="1.35"/>
+            <circle cx="8" cy="8" r="1.7" fill="none" stroke="currentColor" stroke-width="1.35"/>
+            <path d="M8 .9v2.2M8 12.9v2.2M.9 8h2.2M12.9 8h2.2M3 3l1.6 1.6M11.4 11.4 13 13M13 3l-1.6 1.6M4.6 11.4 3 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/>
+          </svg>
+        </span></span>
+      </button>
+      <button class="mute-btn hud-hex" id="btnSoundToggle" type="button" aria-label="Mute desk sounds" aria-pressed="true" title="Desk sounds">
+        <span class="hud-hex-face"><span class="hud-hex-inner"><span class="hud-hex-glyph" aria-hidden="true">♪</span></span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Full-bleed Three.js parlor. Every control in the room is sculpted hardware. -->
+  <main class="viewport-frame" id="viewportFrame">
+    <canvas id="threeCanvas" aria-hidden="true"></canvas>
+    <div class="retro-texture" aria-hidden="true"></div>
+
+    <h1 class="sr-only">b3ll's vocal parlor</h1>
+
+    <!-- The threshold has no visible copy. This is the keyboard and
+         screen-reader way to ring the little reception bell. -->
+    <button class="sr-only" id="ringBell" type="button">Ring the bell to begin</button>
+
+    <!-- The voice readout is a transparent instrument in the empty upper-left
+         air, not another bar stacked on the textbox. That leaves the terminal
+         the whole lower console to itself. -->
+    <div class="voice-deck" id="voiceDeck" aria-hidden="true">
+      <div class="deck-head">
+        <span class="deck-title">VOICE</span>
+        <span class="deck-state" id="voiceState">NO TAKE</span>
+      </div>
+      <div class="voice-grid">
+        <div class="voice-cell"><span>PITCH</span><strong id="voicePitch">--</strong><em id="voicePitchUnit">Hz</em><span class="voice-note" id="voiceNote" aria-hidden="true"></span></div>
+        <div class="voice-cell"><span id="voiceResLabel">RESONANCE</span><strong id="voiceRes">--</strong><em id="voiceResUnit">Hz</em></div>
+        <div class="voice-cell voice-cell-weight">
+          <span>WEIGHT</span>
+          <div class="weight-ticks" id="weightTicks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="voice-cell"><span>TAKE</span><strong id="voiceTake">0:00</strong><em></em></div>
+      </div>
+    </div>
+
+    <!-- The console: one wide, centered terminal. The 3D breakdown floats
+         above it, and the old top waveform is retired. -->
+    <div class="console-dock" id="consoleDock">
+      <div class="console-sill" id="consoleSill" aria-hidden="true">
+        <span class="sill-grass" id="sillGrass"></span>
+        <span class="sill-critters" id="sillCritters"></span>
+        <span class="sill-teacup"><span class="sill-steam">~</span><span class="sill-cup">( ‿ )</span></span>
+      </div>
+      <section class="speech-bubble" id="speechBubble" role="region" aria-label="b3ll's note" aria-hidden="true" inert>
+        <div class="bubble-nameplate" id="bubbleNameplate">
+          <span class="mood-glyph" id="nameplateGlyph" aria-hidden="true">✦</span>
+          <span>b3ll</span>
+        </div>
+        <div class="speech-scroll">
+          <div class="speech-text" id="speechText"></div>
+          <div class="bubble-sketch" id="bubbleSketch"></div>
+        </div>
+        <div class="speech-actions" id="speechActions"></div>
+        <i class="console-level" id="consoleLevel" aria-hidden="true"></i>
+      </section>
+
+      <div class="practice-card" id="practiceCard" aria-hidden="true" inert>
+        <div class="practice-phrase" id="practicePhrase"></div>
+        <div class="practice-guide" id="practiceGuide" hidden aria-hidden="true"></div>
+      </div>
+
+      <button class="deck-cycle" id="deckCycle" type="button" aria-label="Next deck line">↻ <span id="deckCycleCount">01</span></button>
+      <div class="word-strip" id="wordStrip" aria-hidden="true" inert></div>
+      <p class="sr-only" id="voiceSummary" role="status" aria-live="polite" aria-atomic="true" aria-label="Voice measurements"></p>
+    </div>
+
+    <div class="webgl-fallback" id="webglFallback" hidden>
+      <p class="fallback-kicker">B3LL / THE ROOM IS DARK</p>
+      <h2>The room won't light.</h2>
+      <p>b3ll draws her parlor with WebGL. This device's graphics context didn't start, so the room can't be rendered.</p>
+      <p class="fallback-small">Try reopening b3ll. If it keeps happening, check that hardware acceleration is enabled in your system or browser.</p>
+    </div>
+
+    <!-- Keyboard-visible desk controls; visually tucked away until tabbed to. -->
+    <div class="desk-a11y" id="deskA11y" role="toolbar" aria-label="Desk controls">
+      <span class="desk-a11y-label">DESK</span>
+      <button type="button" data-desk="take">Take</button>
+      <button type="button" data-desk="tape">Next tape</button>
+      <button type="button" data-desk="path" id="btnDeskPath" aria-pressed="true" aria-label="Hide the voice path">Path</button>
+      <button type="button" data-desk="field-manual">Field manual</button>
+      <button type="button" data-desk="settings">Settings</button>
+    </div>
+
+    <div class="path-a11y" id="pathA11y" role="group" aria-label="Voice path lessons">
+      <span class="path-a11y-label" aria-hidden="true">PATH</span>
+      <p class="sr-only" id="pathSummary" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="path-a11y-list" id="pathNodeList"></div>
+    </div>
+
+    <div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- The field manual: the same black glass as the console, not paper. -->
+    <div class="sheet-layer" id="ledgerLayer" hidden>
+      <div class="sheet-backdrop" data-close-sheet="ledger" aria-hidden="true"></div>
+      <section class="paper hud-sheet ledger-sheet" id="ledgerSheet" role="dialog" aria-modal="true" aria-labelledby="ledgerTitle" tabindex="-1">
+        <header class="sheet-head">
+          <p class="sheet-kicker">B3LL / FIELD MANUAL</p>
+          <h2 id="ledgerTitle"><span class="sheet-caret" aria-hidden="true">&gt;</span> The ledger</h2>
+          <button class="sheet-close" type="button" data-close-sheet="ledger" aria-label="Close the ledger">×</button>
+        </header>
+
+        <aside class="sheet-answer" id="ledgerAnswer" aria-label="b3ll's field note" hidden>
+          <div class="sheet-answer-head">
+            <span class="sheet-answer-name">b3ll</span>
+            <span class="sheet-answer-kicker">FIELD NOTE</span>
+            <button class="sheet-answer-close" type="button" data-close-answer aria-label="Close b3ll's field note">×</button>
+          </div>
+          <canvas class="field-diagram" id="ledgerAnswerDiagram" width="48" height="48" aria-hidden="true"></canvas>
+          <p class="sheet-answer-text" id="ledgerAnswerText" aria-live="polite"></p>
+        </aside>
+
+        <div class="ledger-summary" id="ledgerSummary"></div>
+
+        <div class="ledger-table-wrap">
+          <table class="ledger-table" id="ledgerTable">
+            <caption class="sr-only">Saved vocal takes, newest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col"><span class="jargon-term" data-jargon="tape" role="button" tabindex="0">Tape</span></th>
+                <th scope="col"><span class="jargon-term" data-jargon="take" role="button" tabindex="0">Take</span></th>
+                <th scope="col"><span class="jargon-term" data-jargon="pitch" role="button" tabindex="0">Pitch</span></th>
+                <th scope="col"><span class="jargon-term" data-jargon="resonance_f2" role="button" tabindex="0">Resonance</span></th>
+                <th scope="col">Length</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerRows"></tbody>
+          </table>
+          <div class="ledger-empty" id="ledgerEmpty" hidden>
+            <p class="ledger-empty-mark" aria-hidden="true">✦</p>
+            <p>No takes filed.</p>
+          </div>
+        </div>
+
+        <footer class="sheet-foot">
+          <div class="sheet-actions">
+            <button class="btn-paper" id="btnLedgerExport" type="button">Export CSV</button>
+            <button class="btn-paper ghost" type="button" data-close-sheet="ledger">Close</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Office hours: settings, field guide, about. -->
+    <div class="sheet-layer" id="settingsLayer" hidden>
+      <div class="sheet-backdrop" data-close-sheet="settings" aria-hidden="true"></div>
+      <section class="paper hud-sheet settings-sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
+        <header class="sheet-head">
+          <p class="sheet-kicker">B3LL / OFFICE HOURS</p>
+          <h2 id="settingsTitle"><span class="sheet-caret" aria-hidden="true">&gt;</span> Office hours</h2>
+          <button class="sheet-close" type="button" data-close-sheet="settings" aria-label="Close settings">×</button>
+        </header>
+
+        <div class="sheet-tabs" role="tablist" aria-label="Office hours sections">
+          <button class="sheet-tab" id="tab-settings" type="button" role="tab" aria-controls="panel-settings" aria-selected="true" data-sheet-tab="settings">Room</button>
+          <button class="sheet-tab" id="tab-guide" type="button" role="tab" aria-controls="panel-guide" aria-selected="false" data-sheet-tab="guide">Field guide</button>
+          <button class="sheet-tab" id="tab-about" type="button" role="tab" aria-controls="panel-about" aria-selected="false" data-sheet-tab="about">About</button>
+        </div>
+
+        <aside class="sheet-answer" id="settingsAnswer" aria-label="b3ll's field note" hidden>
+          <div class="sheet-answer-head">
+            <span class="sheet-answer-name">b3ll</span>
+            <span class="sheet-answer-kicker">FIELD NOTE</span>
+            <button class="sheet-answer-close" type="button" data-close-answer aria-label="Close b3ll's field note">×</button>
+          </div>
+          <canvas class="field-diagram" id="settingsAnswerDiagram" width="48" height="48" aria-hidden="true"></canvas>
+          <p class="sheet-answer-text" id="settingsAnswerText" aria-live="polite"></p>
+        </aside>
+
+        <div class="sheet-body" tabindex="0" role="region" aria-label="Office hours content">
+          <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-sheet-panel="settings">
+            <div class="setting-row">
+              <div class="setting-copy">
+                <h3>Desk sounds</h3>
+              </div>
+              <button class="switch" id="switchSound" type="button" role="switch" aria-checked="true" aria-label="Desk sounds">
+                <span class="switch-knob" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <h3>PSX filter</h3>
+                <p>Vertex snap and ordered dither on the desk hardware.</p>
+              </div>
+              <button class="switch" id="switchPsx" type="button" role="switch" aria-checked="true" aria-label="PSX filter">
+                <span class="switch-knob" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <fieldset class="setting-field">
+              <legend>Motion</legend>
+              <div class="segmented" role="radiogroup" aria-label="Motion preference">
+                <label><input type="radio" name="motion" value="system" checked /><span>System</span></label>
+                <label><input type="radio" name="motion" value="full" /><span>Expressive</span></label>
+                <label><input type="radio" name="motion" value="calm" /><span>Calm</span></label>
+              </div>
+            </fieldset>
+
+            <div class="setting-row setting-row-stack">
+              <div class="setting-copy">
+                <h3>Microphone</h3>
+              </div>
+              <div class="mic-row">
+                <label class="sr-only" for="micSelect">Input device</label>
+                <select id="micSelect">
+                  <option value="">System default input</option>
+                </select>
+                <button class="btn-paper small" id="btnScanMics" type="button">Scan inputs</button>
+                <button class="btn-paper small" id="btnMicSettings" type="button">System Settings</button>
+              </div>
+              <p class="setting-status" id="micStatus" role="status" aria-live="polite" aria-atomic="true">Access is requested on your first take.</p>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <h3>Replay arrival</h3>
+              </div>
+              <button class="btn-paper small" id="btnReplayArrival" type="button">Replay</button>
+            </div>
+
+            <div class="setting-row setting-row-stack">
+              <div class="setting-copy">
+                <h3>Privacy</h3>
+              </div>
+              <div class="privacy-actions">
+                <button class="btn-paper small" id="btnExportFromSettings" type="button">Export ledger</button>
+                <button class="btn-paper small" id="btnRevealData" type="button">Show data folder</button>
+                <button class="btn-paper small danger" id="btnEraseData" type="button">Erase practice data</button>
+              </div>
+              <p class="setting-status" id="eraseStatus" role="status" aria-live="polite" aria-atomic="true" aria-label="Practice data status"></p>
+            </div>
+          </section>
+
+          <section id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" data-sheet-panel="guide" hidden>
+            <div class="guide-spec">
+              <div><span class="guide-label">Path</span><span class="guide-value"><span class="jargon-term" data-jargon="path" role="button" tabindex="0">19 nodes</span> · 6 / 7 / 6 units</span></div>
+              <div><span class="guide-label">Rest</span><span class="guide-value"><span class="jargon-term" data-jargon="rest_days" role="button" tabindex="0">2 rest days</span> guard the <span class="jargon-term" data-jargon="streak" role="button" tabindex="0">streak</span></span></div>
+              <div><span class="guide-label">Take</span><span class="guide-value"><span class="jargon-term" data-jargon="tape" role="button" tabindex="0">tape</span> → read → stop</span></div>
+              <div><span class="guide-label">After</span><span class="guide-value">word → <span class="jargon-term" data-jargon="drill" role="button" tabindex="0">drill</span></span></div>
+              <div><span class="guide-label">XP</span><span class="guide-value"><span class="jargon-term" data-jargon="xp" role="button" tabindex="0">XP</span> for real takes · <span class="jargon-term" data-jargon="sample" role="button" tabindex="0">samples</span> never count</span></div>
+            </div>
+
+            <div class="guide-block">
+              <h3>The four tapes</h3>
+              <dl class="guide-defs">
+                <div><dt>FEM</dt><dd>Brighter resonance, easy upper pocket.</dd></div>
+                <div><dt>MASC</dt><dd>Roomier resonance, settled lower floor.</dd></div>
+                <div><dt>NB</dt><dd>Middle pocket, neither bright nor heavy.</dd></div>
+                <div><dt>SING</dt><dd>Thin fold edges, steady breath as pitch climbs.</dd></div>
+              </dl>
+            </div>
+
+            <div class="guide-block">
+              <h3>Keyboard</h3>
+              <div class="key-table" role="table" aria-label="Keyboard shortcuts">
+                <div role="row"><span role="rowheader"><kbd>Return</kbd></span><span role="cell">enter / replay</span></div>
+                <div role="row"><span role="rowheader"><kbd>R</kbd></span><span role="cell">take / stop</span></div>
+                <div role="row"><span role="rowheader"><kbd>G</kbd></span><span role="cell">field manual</span></div>
+                <div role="row"><span role="rowheader"><kbd>P</kbd></span><span role="cell">fold the path</span></div>
+                <div role="row"><span role="rowheader"><kbd>S</kbd></span><span role="cell">office hours</span></div>
+                <div role="row"><span role="rowheader"><kbd>1 – 4</kbd></span><span role="cell">choose a tape</span></div>
+                <div role="row"><span role="rowheader"><kbd>Esc</kbd></span><span role="cell">close a sheet</span></div>
+                <div role="row"><span role="rowheader"><kbd>X</kbd></span><span role="cell">notes page</span></div>
+                <div role="row"><span role="rowheader"><kbd>Shift+X</kbd></span><span role="cell">back to the parlor</span></div>
+              </div>
+            </div>
+
+            <div class="guide-care">
+              <h3>Care</h3>
+              <p>Stop if anything hurts, catches, or leaves you hoarse. Roughness past two weeks or trouble breathing deserves a clinician. b3ll is practice, not diagnosis.</p>
+            </div>
+          </section>
+
+          <section id="panel-about" role="tabpanel" aria-labelledby="tab-about" data-sheet-panel="about" hidden>
+            <div class="about-mark" aria-hidden="true">
+              <img src="assets/bell-icon.svg" alt="" width="72" height="72" />
+            </div>
+            <h3 class="about-name">b3ll</h3>
+            <p class="about-version">version <span id="appVersion">1.2.0</span> · <span id="appBuild">web</span></p>
+            <p class="about-lede">A dim, handmade vocal parlor. Offline. Local. Yours.</p>
+            <div class="about-specs">
+              <div><span>Pitch</span><span><span class="jargon-term" data-jargon="yin" role="button" tabindex="0">YIN</span> + <span class="jargon-term" data-jargon="confidence" role="button" tabindex="0">confidence</span></span></div>
+              <div><span>Room</span><span><span class="jargon-term" data-jargon="lpc" role="button" tabindex="0">LPC F2</span> · <span class="jargon-term" data-jargon="spectral_tilt" role="button" tabindex="0">tilt</span></span></div>
+              <div><span>Clarity</span><span><span class="jargon-term" data-jargon="cpps" role="button" tabindex="0">CPPS</span> · <span class="jargon-term" data-jargon="hnr" role="button" tabindex="0">HNR</span> · <span class="jargon-term" data-jargon="spr" role="button" tabindex="0">SPR</span></span></div>
+              <div><span>Singing</span><span><span class="jargon-term" data-jargon="intonation" role="button" tabindex="0">cents</span> · range · <span class="jargon-term" data-jargon="vibrato" role="button" tabindex="0">vibrato</span> · glides</span></div>
+              <div><span>Data</span><span>No account · no network · <span class="jargon-term" data-jargon="audio_privacy" role="button" tabindex="0">audio</span> stays in memory</span></div>
+            </div>
+            <p class="about-note">Educational practice, not medical care or a gender assessment.</p>
+            <div class="about-actions">
+              <button class="btn-paper small" id="btnAboutReveal" type="button">Show data folder</button>
+              <button class="btn-paper small" id="btnAboutGuide" type="button">Field guide</button>
+            </div>
+            <p class="sheet-small about-credit">Three.js · Electron · system typography · © 2026 Rose Tudor</p>
+          </section>
+        </div>
+
+        <footer class="sheet-foot">
+          <div class="sheet-actions">
+            <button class="btn-paper" type="button" data-close-sheet="settings">Back to the room</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <noscript>
+      <div class="webgl-fallback">
+        <p class="fallback-kicker">B3LL / SCRIPT REQUIRED</p>
+        <h2>The room needs JavaScript.</h2>
+        <p>b3ll's parlor is drawn and measured in the browser. Turn JavaScript on and reopen the app.</p>
+      </div>
+    </noscript>
+  </main>
+
+  <!-- A plain notes page. No Bell marks, no room, no microphone. This is the
+       whole surface when X is pressed, and Shift+X returns to the parlor. -->
+  <section class="panic-notes" id="panicNotes" aria-label="Notes" hidden>
+    <div class="notes-chrome" aria-hidden="true"></div>
+    <div class="notes-shell">
+      <aside class="notes-sidebar" aria-label="Notes folders">
+        <div class="notes-folder active"><span class="notes-folder-icon" aria-hidden="true">▤</span><span>Notes</span><span class="notes-count">1</span></div>
+        <p class="notes-sidebar-label">Local Notes</p>
+        <p class="notes-sidebar-date" id="notesSidebarDate">Today</p>
+      </aside>
+      <div class="notes-doc">
+        <div class="notes-doc-meta"><span id="notesSaved">Edited just now</span></div>
+        <label class="sr-only" for="notesTitle">Note title</label>
+        <input class="notes-title-input" id="notesTitle" type="text" value="Untitled" maxlength="120" autocomplete="off" spellcheck="false" />
+        <p class="notes-date" id="notesDate">Today</p>
+        <label class="sr-only" for="notesBody">Note</label>
+        <textarea class="notes-body-input" id="notesBody" placeholder="Start writing…" spellcheck="true"></textarea>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="bell-data.js"></script>
+<script src="bell-curriculum.js"></script>
+<script src="bell-dsp.js"></script>
+<script src="bell-audio-vault.js"></script>
+<script src="bell-rig.js" defer></script>
+<script src="hud-sculpt.js" defer></script>
+<script src="face.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
