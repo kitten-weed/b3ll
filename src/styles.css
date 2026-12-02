@@ -3630,16 +3630,4 @@ body, #stage, .parlor-stage, .stage-wrap {
 #threeCanvas {
   filter: contrast(1.04) saturate(1.08);
 }
-#lessonPrepCue {
-  position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-  z-index: 25; pointer-events: none;
-  background: rgba(22, 16, 32, 0.86);
-  border: 1px dashed rgba(244, 180, 230, 0.38);
-  color: #f3e8f6; padding: 6px 14px;
-  font-family: 'VT323', 'Courier New', monospace; font-size: 16px; letter-spacing: 0.05em;
-  max-width: min(92vw, 560px); text-align: center;
-  box-shadow: 0 4px 18px rgba(10, 6, 18, 0.55);
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-#lessonPrepCue .prep-k { color: #f4b4e6; margin-right: 6px; }
-#lessonPrepCue .prep-v { color: #e8d39a; }
+
