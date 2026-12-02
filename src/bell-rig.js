@@ -542,7 +542,7 @@
 
       this.snap = {
         value: { value: 1.0 },
-        res: { value: 128.0 }
+        res: { value: 148.0 }
       };
 
       const tex = makeTextures();
@@ -571,22 +571,27 @@
             '}'
           ].join('\n')
         );
-        // A whisper of view-dependent edge light keeps the close-up plush
-        // facets legible without turning Bell's body into a neon shell.
+        // Soft PSX plush shader: twilight shadow lift, pastel velvet Fresnel rim,
+        // and gentle 4x4 ordered Bayer dithering for authentic cozy PS1 shading.
         if (material.isMeshStandardMaterial) {
           shader.fragmentShader = 'uniform float uSnap;\n' + shader.fragmentShader;
           shader.fragmentShader = shader.fragmentShader.replace(/\}\s*$/, [
             '  if (uSnap > 0.5) {',
             '    vec3 bellN = normalize(normal);',
             '    vec3 bellV = normalize(vViewPosition);',
-            '    float bellEdge = pow(1.0 - clamp(dot(bellN, bellV), 0.0, 1.0), 2.8);',
-            '    gl_FragColor.rgb += vec3(0.22, 0.13, 0.25) * bellEdge * 0.10;',
+            '    float bellEdge = pow(1.0 - clamp(dot(bellN, bellV), 0.0, 1.0), 2.35);',
+            '    float bellLum = clamp(dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);',
+            '    gl_FragColor.rgb += vec3(0.058, 0.036, 0.082) * (1.0 - bellLum) * 0.85;',
+            '    gl_FragColor.rgb += vec3(0.96, 0.68, 0.90) * bellEdge * 0.26;',
+            '    vec2 bCell = floor(mod(gl_FragCoord.xy, 4.0));',
+            '    float bayer = mod(bCell.x * 8.0 + bCell.y * 2.0 + floor(bCell.x * bCell.y * 0.5), 16.0) / 16.0 - 0.46875;',
+            '    gl_FragColor.rgb = clamp(floor(gl_FragColor.rgb * 28.0 + bayer * 0.68 + 0.5) / 28.0, 0.0, 1.0);',
             '  }',
             '}'
           ].join('\n'));
         }
       };
-      material.customProgramCacheKey = () => 'bell-psx-soft-v3';
+      material.customProgramCacheKey = () => 'bell-psx-soft-v4';
       return material;
     }
 

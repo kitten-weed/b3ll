@@ -1571,7 +1571,7 @@
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.82;
+  renderer.toneMappingExposure = 0.94;
   renderer.outputEncoding = THREE.sRGBEncoding;
 
   // Survive OS sleep/wake or GPU switching cleanly instead of freezing black.
@@ -1684,15 +1684,20 @@
         '  if (uRoomSnap > 0.5) {',
         '    vec3 roomN = normalize(normal);',
         '    vec3 roomV = normalize(vViewPosition);',
-        '    float roomEdge = pow(1.0 - clamp(dot(roomN, roomV), 0.0, 1.0), 2.7);',
-        '    gl_FragColor.rgb += vec3(0.20, 0.13, 0.25) * roomEdge * 0.17;',
+        '    float roomEdge = pow(1.0 - clamp(dot(roomN, roomV), 0.0, 1.0), 2.4);',
+        '    float roomLum = clamp(dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);',
+        '    gl_FragColor.rgb += vec3(0.045, 0.028, 0.068) * (1.0 - roomLum) * 0.75;',
+        '    gl_FragColor.rgb += vec3(0.86, 0.62, 0.92) * roomEdge * 0.22;',
         '    float roomLip = clamp(roomN.y * 0.5 + 0.5, 0.0, 1.0);',
-        '    gl_FragColor.rgb *= 0.986 + roomLip * 0.028;',
+        '    gl_FragColor.rgb *= 0.98 + roomLip * 0.04;',
+        '    vec2 rCell = floor(mod(gl_FragCoord.xy, 4.0));',
+        '    float rBayer = mod(rCell.x * 8.0 + rCell.y * 2.0 + floor(rCell.x * rCell.y * 0.5), 16.0) / 16.0 - 0.46875;',
+        '    gl_FragColor.rgb = clamp(floor(gl_FragColor.rgb * 30.0 + rBayer * 0.62 + 0.5) / 30.0, 0.0, 1.0);',
         '  }',
         '}'
       ].join('\n'));
     };
-    material.customProgramCacheKey = () => 'bell-room-snap-v2';
+    material.customProgramCacheKey = () => 'bell-room-psx-soft-v4';
     material.needsUpdate = true;
     return material;
   }
@@ -1721,8 +1726,8 @@
   }
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d0818);
-  scene.fog = new THREE.FogExp2(0x0d0818, 0.058);
+  scene.background = new THREE.Color(0x1a122b);
+  scene.fog = new THREE.FogExp2(0x1a122b, 0.032);
 
   const camera = new THREE.PerspectiveCamera(34, 1.5, 0.1, 60);
   scene.add(camera); // Camera added to scene so the HUD layers render cleanly
@@ -1789,7 +1794,7 @@
   }
 
   /* ---- COZY CATPPUCCIN MOCHA LIGHTING ---- */
-  scene.add(new THREE.HemisphereLight(0xffc9ec, 0x160c24, 0.86));
+  scene.add(new THREE.HemisphereLight(0xffd2f0, 0x26183b, 1.08));
 
   const keyLight = new THREE.DirectionalLight(0xffe6f7, 1.10); // Cool studio key
   keyLight.position.set(-2.3, 3.8, 3.4);
@@ -2031,70 +2036,94 @@
   roomGroup.visible = false; // the threshold shows only the heap and the bell
   scene.add(roomGroup);
 
-  /* A quiet, hand-drawn damask. At room scale it reads as texture, not pattern. */
+  /* Cute minimalist pastel-dusk parlor wallpaper: soft twilight-lavender stripes,
+     delicate scalloped diamond trellis, tiny four-point blush sparkles, and dainty moons. */
   function makeWallpaperTexture() {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
     canvas.height = 512;
     const g = canvas.getContext('2d');
-    g.fillStyle = '#140d22';
+
+    // Soft twilight-lavender paper base
+    g.fillStyle = '#2d2044';
     g.fillRect(0, 0, 512, 512);
 
-    // Fine vertical paper ribs.
+    // Gentle alternating satin vertical stripes
+    for (let x = 0; x < 512; x += 64) {
+      g.fillStyle = (x / 64) % 2 === 0 ? 'rgba(255, 214, 244, 0.055)' : 'rgba(18, 10, 32, 0.075)';
+      g.fillRect(x, 0, 32, 512);
+    }
+    // Fine vertical paper grain ribs
     for (let x = 0; x < 512; x += 8) {
-      g.fillStyle = x % 16 === 0 ? 'rgba(255, 214, 242, 0.018)' : 'rgba(0, 0, 0, 0.035)';
+      g.fillStyle = x % 16 === 0 ? 'rgba(255, 224, 248, 0.035)' : 'rgba(12, 6, 22, 0.045)';
       g.fillRect(x, 0, 1, 512);
     }
 
-    // Repeating damask lozenge, offset row by row.
+    // Minimalist pastel diamond trellis
+    g.strokeStyle = 'rgba(244, 180, 230, 0.14)';
+    g.lineWidth = 1.5;
+    for (let y = -512; y <= 1024; y += 128) {
+      g.beginPath(); g.moveTo(0, y); g.lineTo(512, y + 512); g.stroke();
+      g.beginPath(); g.moveTo(512, y); g.lineTo(0, y + 512); g.stroke();
+    }
+
+    // Cute minimalist alternating four-point sparkles & tiny crescents/dots
+    const drawSparkle = (cx, cy, r, color) => {
+      g.save();
+      g.translate(cx, cy);
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(0, -r);
+      g.quadraticCurveTo(r * 0.18, -r * 0.18, r, 0);
+      g.quadraticCurveTo(r * 0.18, r * 0.18, 0, r);
+      g.quadraticCurveTo(-r * 0.18, r * 0.18, -r, 0);
+      g.quadraticCurveTo(-r * 0.18, -r * 0.18, 0, -r);
+      g.closePath();
+      g.fill();
+      g.restore();
+    };
+
     for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < 2; col++) {
-        const cx = 128 + col * 256 + (row % 2 ? 128 : 0);
-        const cy = 96 + row * 128;
-        g.save();
-        g.translate(cx, cy);
-        g.strokeStyle = 'rgba(255, 168, 219, 0.045)';
-        g.fillStyle = 'rgba(255, 88, 187, 0.012)';
-        g.lineWidth = 2;
-        g.beginPath();
-        g.moveTo(0, -38);
-        g.quadraticCurveTo(30, -18, 24, 0);
-        g.quadraticCurveTo(18, 22, 0, 38);
-        g.quadraticCurveTo(-18, 22, -24, 0);
-        g.quadraticCurveTo(-30, -18, 0, -38);
-        g.closePath();
-        g.fill();
-        g.stroke();
-        g.beginPath();
-        g.arc(0, 0, 9, 0, Math.PI * 2);
-        g.strokeStyle = 'rgba(121, 216, 210, 0.055)';
-        g.stroke();
-        g.beginPath();
-        g.moveTo(0, -52);
-        g.lineTo(0, -44);
-        g.moveTo(0, 44);
-        g.lineTo(0, 52);
-        g.strokeStyle = 'rgba(255, 214, 242, 0.035)';
-        g.stroke();
-        g.restore();
+      for (let col = 0; col < 4; col++) {
+        const cx = 64 + col * 128;
+        const cy = 64 + row * 128;
+        if ((row + col) % 2 === 0) {
+          // Blush-pink four-point star + mint micro-dots
+          drawSparkle(cx, cy, 13, 'rgba(255, 192, 236, 0.36)');
+          g.fillStyle = 'rgba(156, 236, 226, 0.30)';
+          g.beginPath(); g.arc(cx - 22, cy - 14, 2.2, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(cx + 22, cy + 14, 2.2, 0, Math.PI * 2); g.fill();
+        } else {
+          // Dainty pastel cream crescent + tiny lavender dot
+          g.save();
+          g.translate(cx, cy);
+          g.strokeStyle = 'rgba(252, 228, 200, 0.28)';
+          g.lineWidth = 2.0;
+          g.beginPath();
+          g.arc(0, 0, 8.5, 0.35 * Math.PI, 1.85 * Math.PI);
+          g.stroke();
+          g.fillStyle = 'rgba(203, 166, 247, 0.32)';
+          g.beginPath(); g.arc(7, -6, 2.3, 0, Math.PI * 2); g.fill();
+          g.restore();
+        }
       }
     }
 
-    // Sparse flecks stop the repeat from looking printed.
+    // Soft paper flecks
     let seed = 7;
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 380; i++) {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       const x = seed % 512;
       seed = (seed * 1664525 + 1013904223) >>> 0;
       const y = seed % 512;
-      g.fillStyle = i % 3 === 0 ? 'rgba(121, 216, 210, 0.022)' : 'rgba(255, 224, 245, 0.016)';
-      g.fillRect(x, y, 1, 1);
+      g.fillStyle = i % 3 === 0 ? 'rgba(156, 234, 226, 0.045)' : 'rgba(255, 224, 245, 0.04)';
+      g.fillRect(x, y, 2, 2);
     }
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(5.5, 3.2);
+    texture.repeat.set(4.5, 2.6);
     texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     return texture;
   }
@@ -2103,9 +2132,12 @@
   const wallMat = new THREE.MeshStandardMaterial({
     map: wallpaperTex,
     bumpMap: wallpaperTex,
-    bumpScale: 0.0035,
-    color: 0x8a7898,
-    roughness: 0.96,
+    bumpScale: 0.004,
+    color: 0xd8c4ea,
+    emissive: 0x24173a,
+    emissiveMap: wallpaperTex,
+    emissiveIntensity: 0.58,
+    roughness: 0.90,
     metalness: 0.0
   });
   const backWall = new THREE.Mesh(new THREE.PlaneGeometry(14, 7.5), wallMat);
@@ -6565,6 +6597,8 @@
     app.settings.psx = !!on;
     app.profile.settings.psx = !!on;
     psxUniforms.on.value = on ? 1 : 0;
+    roomSnapUniforms.on.value = on ? 1 : 0;
+    if (bellRig && bellRig.snap && bellRig.snap.value) bellRig.snap.value.value = on ? 1 : 0;
     if (switchPsx) switchPsx.setAttribute('aria-checked', on ? 'true' : 'false');
     if (persist) ProfileStore.save(app.profile);
   }
