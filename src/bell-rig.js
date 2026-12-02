@@ -586,7 +586,7 @@
           ].join('\n'));
         }
       };
-      material.customProgramCacheKey = () => 'bell-psx-v2';
+      material.customProgramCacheKey = () => 'bell-psx-soft-v3';
       return material;
     }
 

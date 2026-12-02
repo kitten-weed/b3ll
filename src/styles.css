@@ -3617,3 +3617,29 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
 .practice-card.demo::before { font-size: 18px; }
 .hud-hex-glyph { font-size: 18px; }
 .sheet-answer-close { font-size: 20px; }
+
+
+/* Soft PSX minimalist wallpaper + responsive lesson-prep whisper */
+body, #stage, .parlor-stage, .stage-wrap {
+  background-color: #161121 !important;
+  background-image:
+    radial-gradient(ellipse at 50% 38%, rgba(244, 180, 230, 0.14) 0%, rgba(154, 124, 214, 0.08) 42%, rgba(16, 12, 24, 0.94) 100%),
+    repeating-linear-gradient(45deg, rgba(244, 180, 230, 0.028) 0px, rgba(244, 180, 230, 0.028) 2px, transparent 2px, transparent 18px),
+    repeating-linear-gradient(-45deg, rgba(200, 155, 84, 0.022) 0px, rgba(200, 155, 84, 0.022) 2px, transparent 2px, transparent 18px) !important;
+}
+#threeCanvas {
+  filter: contrast(1.04) saturate(1.08);
+}
+#lessonPrepCue {
+  position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 25; pointer-events: none;
+  background: rgba(22, 16, 32, 0.86);
+  border: 1px dashed rgba(244, 180, 230, 0.38);
+  color: #f3e8f6; padding: 6px 14px;
+  font-family: 'VT323', 'Courier New', monospace; font-size: 16px; letter-spacing: 0.05em;
+  max-width: min(92vw, 560px); text-align: center;
+  box-shadow: 0 4px 18px rgba(10, 6, 18, 0.55);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+#lessonPrepCue .prep-k { color: #f4b4e6; margin-right: 6px; }
+#lessonPrepCue .prep-v { color: #e8d39a; }
