@@ -1,8 +1,6 @@
 # b3ll
 
-offline vocal practice room.
+offline 3d vocal practice parlor.
 
-```sh
-node tests/check.cjs
-node scripts/serve-web.cjs
-```
+- get desktop builds (.app / .exe / linux) on itch.io: https://kittenweed.itch.io/b3ll
+- portfolio & projects: https://kitten-weed.github.io/
