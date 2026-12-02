@@ -1,4 +1,13 @@
-
+/*
+ * Bell / bell-rig.js
+ *
+ * The rigged PSX shortstack from the supplied concept, rebuilt as a plain
+ * Three.js module so it can live inside the parlor without a bundler. The
+ * silhouette, fabric seams, machined joints, wireframe tail, chest plate and
+ * ASCII face are the concept's, drawn 1:1 from the supplied model.
+ *
+ * Exposes window.BellRig.
+ */
 (function () {
   'use strict';
 
@@ -81,7 +90,12 @@
     }
   };
 
-  
+  /*
+   * The idle pool. Each clip is a small additive performance layer on top of
+   * the base pose, with its own duration and weight. The scheduler never
+   * repeats the same clip twice in a row and always keeps at least one idle
+   * beat available, so a rigged Bell is never a statue between takes.
+   */
   const IDLE_CLIPS = [
     { name: 'idle_breathe', duration: 8.2, weight: 0.55 },
     { name: 'idle_sway', duration: 6.8, weight: 0.62 },
@@ -272,7 +286,12 @@
     return { crt, chest, plushThigh, plushShin, metal, pelvis };
   }
 
-  
+  /* -------------------------------------------------------------------------
+     THE MODEL'S OWN FACE
+     A direct port of the concept's AsciiFaceRenderer: stepped brows, hollow
+     ASCII eyelashes, chunky pixel-block irises, diagonal blush slashes and the
+     pixel "w" cat mouth, with the ASCII spectrum lip when a take is live.
+  ------------------------------------------------------------------------- */
   class ModelFace {
     constructor() {
       this.width = 384;

@@ -1,6 +1,11 @@
 'use strict';
 
-
+/*
+ * Bell's new recessed low-poly HUD.  The geometry here is the
+ * recessed_low_poly_retro_three_js_tiles reference translated into a
+ * camera-mounted HUD group.  It deliberately owns only presentation:
+ * app state and the accessible DOM controls remain in app.js.
+ */
 
 (function () {
   const THREE = window.THREE;
@@ -68,7 +73,10 @@
       return contour;
     }
 
-    
+    /**
+     * Creates a low-poly faceted regular polygon Path (clockwise for holes)
+     * or Shape (counter-clockwise).
+     */
     function createPolyContour(cx, cy, radius, segments, isPath = true, startAngle = 0) {
       const contour = isPath ? new THREE.Path() : new THREE.Shape();
       const pts = [];
@@ -83,7 +91,9 @@
       return contour;
     }
 
-    
+    /**
+     * Creates a chamfered low-poly rectangle Path or Shape (ideal for retro cassettes & slots).
+     */
     function createChamferRect(cx, cy, width, height, chamfer, isPath = true) {
       const hw = width / 2;
       const hh = height / 2;
@@ -107,7 +117,9 @@
       return contour;
     }
 
-    
+    /**
+     * Creates a curved faceted arc-band Path (used for vinyl shine grooves & headphone arch).
+     */
     function createArcBandPath(cx, cy, rInner, rOuter, startDeg, endDeg, steps = 8, isPath = true) {
       const pts = [];
       const a0 = THREE.MathUtils.degToRad(startDeg);
@@ -132,7 +144,9 @@
       return contour;
     }
 
-    
+    /**
+     * Helper to attach crisp stylized low-poly edge outlines to any mesh.
+     */
     function addRetroEdges(mesh, colorHex, opacity = 0.55, thresholdAngle = 22) {
       const edgeGeo = new THREE.EdgesGeometry(mesh.geometry, thresholdAngle);
       const edgeMat = new THREE.LineBasicMaterial({
@@ -146,7 +160,9 @@
       return lines;
     }
 
-    
+    /**
+     * Helper to construct a crisp flat-shaded MeshStandardMaterial.
+     */
     function retroMat(colorHex, opts = {}) {
       return new THREE.MeshStandardMaterial({
         color: colorHex,
@@ -162,7 +178,14 @@
     // 3. SHARED BASE HEX TILE BUILDER (MATCHES RIGHT-SIDE PATH MODULES)
     // =========================================================================
 
-    
+    /**
+     * Builds the shared chunky low-poly beveled hexagonal chassis:
+     *   - Layer 0: Thick beveled back/side hex body
+     *   - Layer 1: Deep inner engraved groove floor
+     *   - Layer 3: Raised bright lilac outer hexagonal bezel frame
+     * Returns references so each specific tile can mount its custom Layer 2
+     * recessed engraving plate and Layer 4 kinetic inserts cleanly inside.
+     */
     function createHexTileChassis({
       seed = 1,
       accentColor = PALETTE.pinkAccent,
@@ -840,7 +863,13 @@
       return { mesh, canvas, ctx, texture, textW: canvasW, textH: canvasH, textScale };
     }
 
-    
+    /**
+     * Reusable builder for chunky beveled low-poly 3D HUD Tablets matching the
+     * exact recessed visual language of the floating hex tiles:
+     *   - Layer 0: Chamfered dark-lilac backing slab
+     *   - Layer 1: Raised bright-lilac faceted outer bezel frame with EdgesGeometry
+     *   - Layer 2: Deeply recessed obsidian screen well with projected CanvasTexture
+     */
     function createRecessed3DTablet({
       width,
       height,
@@ -923,9 +952,13 @@
       return { root, depthContainer, canvas, ctx, texture, innerW, innerH, textW: canvasW, textH: canvasH, textScale };
     }
 
-    
+    /**
+     * Builds the Top-Left 3D Recessed Voice Telemetry Panel (+ VOICE / PITCH / RESONANCE / WEIGHT / TAKE).
+     */
 
-    
+    /* ---------------------------------------------------------------------
+       Panels, plaques and the camera-space mounting.
+    --------------------------------------------------------------------- */
 
     function attachTileLabel(tile, title, colorHex) {
       const plaque = createFloatingPixelPlaque(2.30, 0.85, 460, 170);
@@ -1226,7 +1259,11 @@
       return contour;
     }
 
-    
+    /**
+     * Returns mathematically clean, non-self-intersecting CCW polygon contours
+     * for recessed bold retro glyphs ('1'..'6' and '>'), plus optional inner
+     * counter islands (for '4' and '6') rendered at exact Layer-2 depth!
+     */
     function getGlyphSpec(symbol) {
       const specs = {
         '1': {
@@ -1306,7 +1343,11 @@
       return specs[String(symbol)] || specs['1'];
     }
 
-    
+    /**
+     * Builds an individual Mission Path Hex Tile with true 3D recessed glyph
+     * engravings ('1'..'6' or '>') matching the exact layered bevel architecture
+     * of the Record, Eye, and Tape tiles.
+     */
     function buildMissionGlyphTile(symbol, index, basePos, baseRot, tileScale = 0.38) {
       const chassis = createHexTileChassis({
         seed: 5.2 + index * 1.37,
@@ -1390,7 +1431,11 @@
       };
     }
 
-    
+    /**
+     * Constructs the complete 6-node S-curve Foundation Mission Path on the right side,
+     * with mathematically verified node spacing (zero overlap, clear of Header & Dialogue Box),
+     * glowing 3D stepping beads, the selection chevron, '>' hex button, and docked 3D banner.
+     */
 
 
     function buildMissionPath(makeInteractive) {
@@ -1503,7 +1548,11 @@
       res: { value: new THREE.Vector2(1024, 640) }
     };
 
-    
+    /**
+     * A HUD-only shader pass. It shares Bell's chunky vertex snapping, then
+     * adds a restrained fresnel rim and fine CRT scanline so the HUD reads as
+     * a different physical material from the room and from Bell's plush body.
+     */
     function sculptifyMaterial(material) {
       if (!material || !material.isMeshStandardMaterial || material.userData.sculptShader) return material;
       material.userData.sculptShader = true;

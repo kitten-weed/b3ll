@@ -1,4 +1,11 @@
-
+/*
+ * Bell's ledger, profile migration and CSV export.
+ *
+ * v3 keeps the same local-only, 400-take-bounded profile while adding the
+ * optional singing evidence and somatic check-in. Older v1/v2 profiles are
+ * sanitized and their 15-node path is remapped into v1.1's 19-node path.
+ * Runs in the renderer (window.BellData) and in Node for tests.
+ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
@@ -100,7 +107,10 @@
     return 'balanced';
   }
 
-  
+  /*
+   * Acoustic evidence is optional so older ledgers keep loading. Nothing here
+   * is invented: a missing metric stays missing rather than becoming zero.
+   */
   function sanitizeAcoustics(raw) {
     if (!raw || typeof raw !== 'object') return null;
     var ac = {

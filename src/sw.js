@@ -1,6 +1,9 @@
 'use strict';
 
-
+/*
+ * Bell offline-first Service Worker (v1.2.0)
+ * Caches only local parlor assets so the PWA runs with zero network access.
+ */
 const CACHE_NAME = 'bell-parlor-v1.2.0';
 const ASSETS = [
   './',

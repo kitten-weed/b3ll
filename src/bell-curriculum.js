@@ -1,4 +1,12 @@
-
+/*
+ * Bell / bell-curriculum.js
+ *
+ * The v1.2 practice path: 19 authored nodes across three units (6 + 7 + 6),
+ * twelve phrase-deck slots per tape, track-tailored vocal pedagogy cues, and
+ * singing scripts written as semitone offsets from the learner's own comfort
+ * root. No network, no dependencies.
+ * Runs in the renderer (window.BellCurriculum) and in Node for tests.
+ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
@@ -13,7 +21,9 @@
   var VOCAL_VOWEL_CLASSES = ['FRONT', 'CENTRAL', 'BACK'];
   var SING_ROOT_DEFAULT = 57; // A3
 
-  
+  /* A readable dictionary for the stressed vowels of deck and lesson words.
+     Every line is normalized into word records carrying one of the three
+     classes, so the app never has to guess from a whole-line label at runtime. */
   var FRONT_WORDS = wordsOf('see seat tea sweet silver sleek geese green keep these neat sheets clean me evening gleam street leaves key please three trees breeze steel needles wire crispy crisp winter wind pine hills hide quiet chime leave read field piece easy brief free speak heat sea beam clear near year here fear cheer beacon ears greet meet treat tiny city pretty hee needle creek pier ceiling steep steeped east easily sleepy week weekday tuesday weekend coffee espresso late-night window silk kitchen kettle whistled library evening ring crisp keel safe bay bake');
   var BACK_WORDS = wordsOf('blue moons moon bloom grove cool spoons spoon cocoa foam warm autumn fog rolls over orchard low clouds gold bowls hold broth oak boats float slow down gorge broad bronze horns mourn along shore old door home coat boat stone soft wool coats hall hollow hammers hum harbor hazy house ocean room open court courtyard tower sound out loud ground mouth vowel whoop knoll oll nyah nay noo noh mah may moo moh loo law dawn drawn small tall wall call fall walk talk water haw paul coal soap throat glow smoke hollow boat boats oak poured story score coat package');
   var CENTRAL_WORDS = wordsOf('the a an of and to in on at for from with by as is are was were be been am I you we they he she it this that these those my your our their its above across under around beside between through toward into onto out up about after before again against along among because behind below beneath beyond during except inside outside since than though until upon within without one two once ever never always sometimes every each another other some any all both few many more most such no not only own same so too very can will just should now mm-hm vvv zzz mmm brrr ah ahhh lah');

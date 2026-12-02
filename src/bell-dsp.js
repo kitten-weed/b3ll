@@ -1,4 +1,27 @@
-
+/*
+ * Bell / bell-dsp.js
+ *
+ * Offline and live acoustic measurement for Bell. Deliberately dependency-free
+ * so it runs in the renderer and in Node tests.
+ *
+ * What this measures, and why:
+ *   - YIN-style F0 with aperiodicity, not a raw peak picker. It survives
+ *     creak, room tone and the octave errors that make pitch displays lie.
+ *   - HNR from the same periodicity estimate. A voice with a lot of air is not
+ *     the same as a voice with a lot of press.
+ *   - CPPS from the real cepstrum, the standard robustness check for a
+ *     harmonic voice against noise and formant ripple.
+ *   - LPC formants (F1/F2) from a Levinson-Durbin fit, relative to the
+ *     speaker's own take. This is an estimate, not a clinical measurement.
+ *   - Alpha ratio / spectral tilt as a second, independent weight cue.
+ *   - Local jitter and shimmer, gated to confidently voiced frames. These are
+ *     screening numbers only; a phone mic and a room are not a lab.
+ *   - A confidence score and an SNR estimate so the rest of the app can
+ *     refuse to present weak evidence as fact.
+ *
+ * Frames are resampled to 16 kHz for analysis: enough for F0 and the first two
+ * formants, cheap enough to run on an ordinary laptop between takes.
+ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
@@ -160,7 +183,10 @@
     return out;
   }
 
-  
+  /*
+   * Resample with a three-tap prefilter. For our band of interest this is
+   * enough anti-aliasing, and it keeps the conversion deterministic.
+   */
   function resample(samples, sourceRate, targetRate) {
     if (!samples || !samples.length) return new Float32Array(0);
     if (sourceRate === targetRate) return Float32Array.from(samples);
@@ -181,7 +207,11 @@
     return out;
   }
 
-  
+  /*
+   * YIN: cumulative mean normalized difference, then the first local minimum
+   * below threshold. The result carries both the estimate and how confident
+   * the estimator is in it.
+   */
   function yin(frame, sampleRate, minF0, maxF0) {
     var minFrequency = minF0 || 60;
     var maxFrequency = maxF0 || 500;
@@ -372,7 +402,11 @@
     return { re: re, im: im, size: size };
   }
 
-  
+  /*
+   * Real cepstrum from the log magnitude spectrum, then a linear-trend
+   * removal over the pitch-quefrency band. That peak-above-trend is the
+   * cepstral peak prominence used here.
+   */
   function cepstralPeak(frame, sampleRate) {
     var spectrum = spectrumOf(frame);
     var size = spectrum.size;
@@ -452,7 +486,12 @@
     };
   }
 
-  
+  /*
+   * Vibrato is estimated from the F0 contour, not the waveform. The contour is
+   * converted to cents, detrended, resampled uniformly at 50 Hz, windowed, and
+   * searched for a 3.8–8.2 Hz peak. The purity band is deliberately broad so a
+   * natural bloom is not rejected for a little frequency wobble.
+   */
   function vibratoFromContour(f0Values, frameIndices, hopSeconds) {
     if (!f0Values || f0Values.length < 24) return null;
     var times = [];
@@ -581,7 +620,12 @@
     };
   }
 
-  
+  /*
+   * A dense instantaneous-F0 contour straight from the waveform. The signal is
+   * mixed down by the median F0 and smoothed with a 30 Hz one-pole, leaving the
+   * fundamental's phase. Its derivative is the F0 trace at 100 Hz, which avoids
+   * the 20 ms frame averaging that flattens a fast vibrato in the YIN contour.
+   */
   function vibratoFromAudio(samples, sampleRate, centerHz) {
     if (!(centerHz > 0) || !samples || samples.length < sampleRate) return null;
     var alpha = 1 - Math.exp((-2 * Math.PI * 30) / sampleRate);

@@ -1,4 +1,16 @@
-
+/*
+ * Bell / bell-audio-vault.js
+ *
+ * The only place Bell keeps microphone PCM for hear-back. Exactly two bounded
+ * mono buffers live here (current + prior at 24 kHz), in RAM. A slice playback
+ * gets a fresh AudioBufferSourceNode and a 12 ms raised-cosine gain envelope.
+ * purgeAll() stops playback, zeroes both arrays in place, drops the references
+ * and suspends the playback context.
+ *
+ * BellRefSynth is the deliberate, manual reference voice. It is never started
+ * by a take, a timer, or a page event. No AudioWorklet is used, which avoids
+ * the packaged asar/CSP addModule hazard entirely.
+ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
@@ -230,7 +242,10 @@
     return this.playRange(start, Math.max(0.12, duration), 'room');
   };
 
-  
+  /*
+   * Five explicit teardown triggers (panic, hide, erase, replay, unload) call
+   * this. It is idempotent and never depends on the garbage collector.
+   */
   AudioVault.prototype.purgeAll = function () {
     this.stopPlayback();
     [this.current, this.prior].forEach(function (slot) {

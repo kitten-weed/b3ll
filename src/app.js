@@ -31,7 +31,10 @@
     return;
   }
 
-  
+  /* =========================================================================
+     1. BELL'S OWN VOICE, PLAYFUL VOCAL PEDAGOGY & CLICKABLE JARGON GLOSSARY
+     Any [[key|word]] inside Bell's lines becomes an interactive technique chip.
+  ========================================================================= */
   const BELL_ANSWERS = {
     resonance_f2: {
       diagram: 'oral_space',
@@ -827,7 +830,9 @@
       </svg>`;
   }
 
-  
+  /* =========================================================================
+     2. AUDIO ENGINE: ANIMAL CROSSING BLIPS + LOCAL MIC DSP + SYNTH PLAYBACK
+  ========================================================================= */
   const AudioEngine = {
     ctx: null,
     blipsOn: true,
@@ -1450,7 +1455,9 @@
     }
   };
 
-  
+  /* =========================================================================
+     3. APPLICATION STATE (WITH PERSISTENT MEMORY & DYNAMIC PROGRESS)
+  ========================================================================= */
   const savedProfile = ProfileStore.load();
   if (Curriculum) savedProfile.path = Curriculum.sanitizePath(savedProfile.path);
   const app = {
@@ -1546,7 +1553,9 @@
     prevRms: 0
   };
 
-  
+  /* =========================================================================
+     4. THREE.JS SCENE SETUP (CATPPUCCIN MOCHA TWILIGHT PARLOR)
+  ========================================================================= */
   const viewportFrame = document.getElementById('viewportFrame');
   const canvas = document.getElementById('threeCanvas');
 
@@ -1576,7 +1585,13 @@
     onResize();
   }, false);
 
-  
+  /* -------------------------------------------------------------------------
+     PSX HUD PASS
+     The desk instruments render through their own tiny shader patch: clipped
+     vertices snap to a coarse grid, and a 4x4 ordered dither knocks the
+     gradients back to a 24-bit console palette. It only touches the HUD
+     meshes, never Bell or the room, and it can be switched off in Room.
+  ------------------------------------------------------------------------- */
   const psxUniforms = {
     on: { value: 1 },
     res: { value: new THREE.Vector2(560, 340) }
@@ -1631,7 +1646,14 @@
   }
 
 
-  
+  /* -------------------------------------------------------------------------
+     ROOM SNAP PASS
+     Bell's body already uses her own coarse vertex-snap shader. The room now
+     speaks the same low-poly language: walls, desk, mic and CRT share the
+     snapping vertex stage, while Bell, the new HUD and the screen textures
+     keep their own distinct treatments. No dither is added here, so the room
+     stays softer than the console instruments.
+  ------------------------------------------------------------------------- */
   const roomSnapUniforms = {
     on: { value: 1 },
     res: { value: new THREE.Vector2(184, 116) }
@@ -1792,7 +1814,12 @@
   deskBounce.position.set(0.1, 0.92, 0.95);
   scene.add(deskBounce);
 
-  
+  /*
+   * A tiny procedural studio environment gives every PBR material a believable
+   * specular response (soft pink on one side, mint on the other, warm overhead)
+   * without a network request or an HDR file. It is a lighting aid, not an
+   * object in the room.
+   */
   function buildStudioEnvironment() {
     try {
       const envScene = new THREE.Scene();
@@ -1841,7 +1868,13 @@
     interactables.push(mesh);
   }
 
-  
+  /* =========================================================================
+     5. THRESHOLD: A PILE OF BLOCKS, A LITTLE RECEPTION BELL, AND THE WORD
+     The first screen has no copy at all. The heap of blue, white and pink
+     cubes sits in the dark. A small brass reception bell turns above it.
+     Ringing the bell makes the same cubes become "Bell", then the parlor
+     arrives and Bell hops up onto the desk.
+  ========================================================================= */
   const FONT_5X5 = {
     B: ['1110','1001','1110','1001','1110'],
     e: ['0000','0110','1111','1000','0111'],
@@ -1991,7 +2024,9 @@
   introGlow.position.set(0.1, 0.5, 1.25);
   introGroup.add(introGlow);
 
-  
+  /* =========================================================================
+     6. CATPPUCCIN MOCHA TWILIGHT PARLOR
+  ========================================================================= */
   const roomGroup = new THREE.Group();
   roomGroup.visible = false; // the threshold shows only the heap and the bell
   scene.add(roomGroup);
@@ -2798,7 +2833,11 @@
   hatStarCharm.position.set(0.22, 0.21, -0.08);
   hatTipPivot.add(hatTip, hatStarCharm);
 
-  
+  /* =========================================================================
+     BELL'S CRT HEAD  -  the old painted face and half-moon glasses are retired.
+     A warm little monitor becomes the skull; blackberry hair frames the glass,
+     cat ears sit on the casing, and the screen itself is the voice instrument.
+  ========================================================================= */
   headGroup.children.forEach((child) => { child.visible = false; });
   [headMesh, hatBrim, hatCrown].forEach((object) => {
     const idx = interactables.indexOf(object);
@@ -3458,7 +3497,9 @@
     headGlow.color.setHex(recording ? 0xf38ba8 : (breakdown ? 0xf9e2af : 0x94e2d5));
   }
 
-  
+  /* =========================================================================
+     8. DIEGETIC DESK HARDWARE: CRT OSCILLOSCOPE, RECORD CONSOLE & 3D HUD
+  ========================================================================= */
   // --- A. RETRO PHOSPHOR CRT MONITOR (Right Desk) ---
   const crtGroup = new THREE.Group();
   crtGroup.position.set(1.20, 0.80, 0.20);
@@ -5170,7 +5211,12 @@
     );
   }
 
-  
+  /* =========================================================================
+     8b. BELL V2  -  a cute low-poly TV-head catgirl.
+     This is a deliberate replacement for the old head/body prototype. The old
+     catRoot remains in the file for compatibility, but every visual child is
+     hidden below once the new character is built.
+  ========================================================================= */
   const B2 = {
     cream: 0x65545a,
     creamLight: 0x806a6b,
@@ -5651,7 +5697,13 @@
   });
   bellV2.visible = false;
 
-  
+  /* -------------------------------------------------------------------------
+     THE RIGGED BELL
+     The supplied PSX shortstack now stands in the room. The old hand-built
+     monitor figure stays in the file only for the state hooks the interface
+     still reads; it is not drawn. The rig's CRT uses the live face texture,
+     so every mood, vowel and recording pulse is the same instrument as before.
+  ------------------------------------------------------------------------- */
   const bellRig = new window.BellRig();
   bellRig.root.scale.setScalar(0.64);
   bellRig.root.rotation.y = -0.06;
@@ -5825,7 +5877,9 @@
     bellV2Tail.rotation.x = Math.sin(t * 1.5) * 0.045;
   }
 
-  
+  /* =========================================================================
+     9. ASCII SPELLCASTING RUNES + REAL REACTIVE PULLED-OUT 3D WAVEFORM RIBBON
+  ========================================================================= */
   const spellGroup = new THREE.Group();
   spellGroup.position.set(0.0, 2.16, 0.55);
   spellGroup.visible = false;
@@ -6016,7 +6070,9 @@
     });
   }
 
-  
+  /* =========================================================================
+     10. BELL'S DIRECT VOICE CONTROLLER, CLICKABLE JARGON & DYNAMIC ONBOARDING
+  ========================================================================= */
   const speechBubble = document.getElementById('speechBubble');
   const nameplateGlyph = document.getElementById('nameplateGlyph');
   const speechText = document.getElementById('speechText');
@@ -6139,7 +6195,9 @@
   }
   initSill();
 
-  
+  /* Opacity is a visual transition, not a substitute for real visibility.
+     Keep transient regions out of the tab order and the accessibility tree
+     the moment they are not shown. */
   function setRegionVisible(element, visible) {
     if (!element) return;
     element.inert = !visible;
@@ -6166,7 +6224,11 @@
     viewportFrame.insertBefore(pathA11y, consoleDock);
   }
 
-  
+  /* -------------------------------------------------------------------------
+     VOICE DECK
+     Just the numbers above the terminal: the take's f0, resonance, level and
+     length. The spectrum itself lives in the 3D breakdown, not here.
+  ------------------------------------------------------------------------- */
   function formatClock(seconds) {
     const s = Math.max(0, Number(seconds) || 0);
     const m = Math.floor(s / 60);
@@ -6715,7 +6777,9 @@
     }
   }
 
-  
+  /* ---- PANIC NOTES -------------------------------------------------------
+     This is not a Bell surface. It is a plain local text document with its
+     own storage key, no speech, no room, no mic, and no ledger access. */
   const NOTES_KEY = 'bell_notes_v1';
 
   function readNotes() {
@@ -8327,7 +8391,9 @@
 
 
 
-  
+  /* =========================================================================
+     11. CORE FLOW: RECORD A TAKE -> SPELLCAST -> BELL REACHES INTO CRT -> BREAKDOWN
+  ========================================================================= */
   let demoTimer = null;
 
   function resetStudioToIdle() {
@@ -9093,7 +9159,9 @@
     reportNativeState();
   }
 
-  
+  /* =========================================================================
+     12. RAYCASTING & DIRECT-MANIPULATION INTERACTION
+  ========================================================================= */
   const raycaster = new THREE.Raycaster();
 
   function getNdc(clientX, clientY) {
@@ -9222,7 +9290,9 @@
     }
   });
 
-  
+  /* =========================================================================
+     13. RESIZE & 60FPS ANIMATION LOOP
+  ========================================================================= */
   function onResize() {
     const r = viewportFrame.getBoundingClientRect();
     const w = Math.max(200, Math.floor(r.width));

@@ -1,4 +1,11 @@
-
+/* Bell's expression firmware.
+ *
+ * The expression sheets are reference drawings, not runtime sprites. The face
+ * is rebuilt from the same visual grammar at the CRT's true 64 x 56 grid:
+ * a heavy lash bar, dotted lower lid, one big flat iris, brow ticks and cheek
+ * hatches. Every mood is a small parameter preset for one eye renderer, so a
+ * new expression is a few numbers instead of another traced bitmap.
+ */
 (function () {
   'use strict';
 

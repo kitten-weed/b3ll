@@ -1,4 +1,6 @@
-  
+  /* =========================================================================
+     CATPPUCCIN MOCHA DARK PALETTE & RETRO MACOS WINDOW FRAME
+  ========================================================================= */
   :root {
     --crust: #11111b;
     --mantle: #181825;
@@ -93,7 +95,9 @@
   }
   .mute-btn.muted { opacity: 0.55; color: #a98ab8; }
 
-  
+  /* One recessed hex language for every HUD control: a thin rose lip, a dark
+     socket, and a glyph cut below the surface. Path stones use the same
+     silhouette at a larger scale. */
   .hud-hex {
     position: relative;
     flex: 0 0 auto;
@@ -188,7 +192,9 @@
     box-shadow: inset 0 0 68px rgba(17, 17, 27, 0.55);
   }
 
-  
+  /* =========================================================================
+     BELL'S CENTERED SPEECH BOX WITH STYLIZED NAMEPLATE
+  ========================================================================= */
   .speech-bubble {
     position: absolute;
     top: 18px;
@@ -569,7 +575,10 @@
      resurrect a hidden fallback or sheet. */
   [hidden] { display: none !important; }
 
-  
+  /* =========================================================================
+     APP SHELL / MACOS WINDOW / OFFICE HOURS
+     Everything below extends the original parlor. The room itself is untouched.
+  ========================================================================= */
 
   :root {
     --paper: #f2ede4;
@@ -868,7 +877,10 @@
 
   .path-a11y button[aria-disabled="true"] { color: #a98ab8; }
 
-  
+  /* ---- HUD sheets -------------------------------------------------------
+     The ledger and office hours use the console's black glass: pink hardware
+     edges, scanlines, VT323 values, Pixelify labels. No paper, no second skin.
+  ------------------------------------------------------------------------ */
   .sheet-layer {
     position: absolute;
     inset: 0;
@@ -1734,7 +1746,11 @@
   .webgl-fallback p { max-width: 54ch; font-size: 13px; line-height: 1.55; color: var(--subtext0); }
   .fallback-small { font-family: var(--font-mono); font-size: 10px !important; }
 
-  
+  /* =========================================================================
+     PANIC NOTES
+     A deliberately ordinary offline notes page. It has no Bell marks, no
+     room, no mic, and no app menu. X opens it; Shift+X closes it.
+  ========================================================================= */
   .panic-notes {
     position: fixed;
     inset: 0;
@@ -1950,7 +1966,11 @@
     .desk-a11y { max-width: calc(100% - 16px); flex-wrap: wrap; justify-content: center; }
   }
 
-  
+  /* =========================================================================
+     BELL / TERMINAL BUBBLE + TOP AIR WAVEFORM
+     Local OFL faces only. The terminal is a piece of Instruments hardware:
+     matte black glass, phosphor type, hard square keys, no glassy web app.
+  ========================================================================= */
   @font-face {
     font-family: 'Pixelify Sans';
     src: url('assets/fonts/PixelifySans-latin.woff2') format('woff2');
@@ -2252,7 +2272,12 @@
     }
   }
 
-  
+  /* =========================================================================
+     BELL / VOICE CONSOLE
+     The terminal is the room's anchor now: a wide, centered two-thirds deck
+     with a live spectrograph and voice telemetry stacked above the copy.
+     The old top waveform strip is gone.
+  ========================================================================= */
   .console-dock {
     position: absolute;
     left: 50%;
@@ -2273,7 +2298,10 @@
     transform: translateX(-50%) translateY(0);
   }
 
-  
+  /* ---- Transparent voice readout ----------------------------------------
+     It lives in the empty upper-left air with the 3D instruments: no panel,
+     no border, just terminal type over the room. The console below is left
+     free for the textbox. */
   .voice-deck {
     position: absolute;
     top: clamp(48px, 6.2%, 66px);
@@ -2600,7 +2628,12 @@
     .console-dock .practice-phrase { font-size: 21px; }
   }
 
-  
+  /* =========================================================================
+     SLOP PASS / ONE MACHINE
+     Bigger labels, a stepped terminal bezel, the sill, and the PS1 typography.
+     These rules sit last on purpose: the room keeps its old behaviour, and
+     this layer only changes what the eye and hand meet.
+  ========================================================================= */
   :root {
     --font-display: 'Pixelify Sans', var(--font-mono);
     --font-dialog: 'Pixelify Sans', var(--font-mono);
@@ -3164,12 +3197,16 @@
     border-style: dashed;
   }
 
-
+/* The recessed low-poly HUD now carries the live voice readout in 3D. Keep the
+   old transparent deck in the DOM for its data and announcements, but remove
+   its visual duplicate from the parlor. */
 body.sculpt-hud .voice-deck {
   display: none;
 }
 
-
+/* The studio dialogue is still real, focusable DOM copy. Its physical shell
+   is now the camera-space recessed tablet behind it; leave the text surface
+   transparent so the 3D rim and dark CRT well show through. */
 body.sculpt-hud.in-studio .console-dock .speech-bubble {
   background: transparent !important;
   border-color: transparent !important;
@@ -3193,7 +3230,13 @@ body.sculpt-hud .console-sill {
   opacity: 0.82;
 }
 
-
+/* =========================================================================
+   PRIMITIVE HARDWARE
+   The parlor's HUD is a chunky, flat-shaded 3D primitive: a bright faceted
+   rim, a dark CRT well, hard extruded edges, no soft glass or blurred web
+   surfaces. These rules carry that same physical language onto the DOM
+   console and the ledger/office-hours sheets, which sit over the 3D scene.
+========================================================================= */
 body.sculpt-hud {
   --plate-rim: #a98bd0;
   --plate-deep: #2a1640;
@@ -3461,7 +3504,13 @@ body.sculpt-hud .mic-row select {
   box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.45);
 }
 
-
+/* =========================================================================
+   READABILITY FLOOR
+   Bell's interface is meant to be read across a desk, not squinted at. The
+   3D tablets carry their own doubled-resolution type; this is the matching
+   floor for every visible DOM label, action, table cell and overlay note.
+   Decorative ASCII (grass, teacup steam, icon-only hex buttons) is exempt.
+========================================================================= */
 body.in-studio .console-dock .bubble-nameplate { font-size: 18px; }
 body.in-studio .console-dock .bubble-link {
   font-size: 18px;
