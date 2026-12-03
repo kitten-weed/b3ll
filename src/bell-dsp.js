@@ -1370,7 +1370,7 @@
       if (estimate.clarity >= 0.50 && entry.level >= vowelEnergyGate) {
         var maxFormant = estimate.f0 >= 165 ? 5500 : 5000;
         var poles = burgFormantCandidates(entry.frame, ANALYSIS_SR, maxFormant);
-        vowelFramesMeta.push({ poles: poles, rawFrame: entry.frame, f0: estimate.f0, clarity: estimate.clarity });
+        vowelFramesMeta.push({ poles: poles, rawFrame: entry.frame, f0: estimate.f0, clarity: estimate.clarity, level: entry.level, timeSec: (entry.index * hop + frameSize * 0.5) / ANALYSIS_SR });
       }
     });
 
@@ -1383,6 +1383,7 @@
     var trackedFormants = trackFormantsViterbi(vowelFramesMeta.map(function (m) { return m.poles; }));
 
     var rawSpecSlices = [];
+    var timeline = [];
     for (var vi = 0; vi < vowelFramesMeta.length; vi++) {
       var tf = trackedFormants[vi];
       var vf = vowelFramesMeta[vi];
@@ -1420,6 +1421,15 @@
         f2: fusedF2,
         weight: sliceW,
         clarity: vf.clarity || 0.7
+      });
+      timeline.push({
+        t: Math.round(vf.timeSec * 1000) / 1000,
+        f0: Math.round(vf.f0 * 10) / 10,
+        f1: fusedF1 ? Math.round(fusedF1) : null,
+        f2: fusedF2 ? Math.round(fusedF2) : null,
+        weight: Math.round(sliceW * 1000) / 1000,
+        clarity: Math.round((vf.clarity || 0) * 1000) / 1000,
+        level: Math.round((vf.level || 0) * 100000) / 100000
       });
     }
     var cpps2d = compute2dCpps(cepFrames, ANALYSIS_SR);
@@ -1522,8 +1532,411 @@
       vibPurity: vibrato ? vibrato.vibPurity : null,
       medianSplDb: isFinite(medianSpl) ? Math.round(medianSpl * 10) / 10 : null,
       noiseFloor: Math.round(noiseFloor * 100000) / 100000,
+      durationSec: Math.round((data.length / ANALYSIS_SR) * 1000) / 1000,
+      timeline: timeline,
       spectrogram3d: spectrogram3d,
       calibrated: !!opts.calibrated
+    };
+  }
+
+
+  // =========================================================================
+  // OFFLINE FORCED ACOUSTIC WORD ALIGNER (v1.7.0)
+  // 10ms RMS + speech-band energy + ZCR + spectral flux VAD ->
+  // English syllable/phoneme duration prior -> Viterbi DP boundary alignment
+  // snapped to pauses, energy valleys & onset bursts + timeline fusion.
+  // =========================================================================
+  var SHORT_FUNC_WORDS = {
+    the: 1, a: 1, an: 1, in: 1, on: 1, to: 1, of: 1, at: 1, by: 1, or: 1,
+    and: 1, as: 1, is: 1, it: 1, for: 1, up: 1, into: 0
+  };
+
+  function estimateWordPhonetics(rawWord, isLast, totalWords) {
+    var w = String(rawWord || '').toLowerCase().replace(/[^a-z']/g, '');
+    if (!w) return { syllables: 1, weight: 1.0, vowelClass: 'CENTRAL', hasSibilant: false };
+
+    // Count vowel nuclei with silent-e & -le heuristics
+    var clean = w.replace(/'/g, '');
+    var stripped = clean;
+    if (stripped.length > 3 && /e$/.test(stripped) && !/le$/.test(stripped) && !/[aeiouy]e$/.test(stripped)) {
+      stripped = stripped.slice(0, -1);
+    }
+    var groups = stripped.match(/[aeiouy]+/g);
+    var syl = groups ? groups.length : 1;
+    // Common multi-nucleus adjustments (-ia-, -io-, -eo-, -ua-, -ory, -ery)
+    if (/(?:ia|io|eo|ua)/.test(clean)) syl += 1;
+    if (/ed$/.test(clean) && !/[td]ed$/.test(clean) && syl > 1) syl -= 1;
+    if (/es$/.test(clean) && !/(?:sh|ch|s|x|z|g|c)es$/.test(clean) && syl > 1) syl -= 1;
+    syl = Math.max(1, Math.min(7, syl));
+
+    // Consonant cluster & fricative weight
+    var consCount = (clean.match(/[^aeiouy]/g) || []).length;
+    var hasSibilant = /(?:sh|ch|s|z|x|ce|ci|ti)/.test(clean);
+    var weight;
+    if (SHORT_FUNC_WORDS[clean]) {
+      weight = 0.58;
+    } else {
+      weight = syl * 0.92 + Math.min(1.1, consCount * 0.085) + (hasSibilant ? 0.14 : 0);
+    }
+    // English phrase-final lengthening (~1.22x on last word of multi-word phrase)
+    if (isLast && totalWords > 1) weight *= 1.22;
+
+    // Rough vowel class prior for light F2 tie-breaker
+    var vowelClass = 'CENTRAL';
+    if (/(?:ee|ea|ie|ei|ey|ay|ai|i[^aeiou])/.test(clean) && !/(?:oo|ou|ow|oa|au|aw)/.test(clean)) {
+      vowelClass = 'FRONT';
+    } else if (/(?:oo|ou|ow|oa|au|aw|or|ar|o[^aeiou])/.test(clean)) {
+      vowelClass = 'BACK';
+    }
+    return { syllables: syl, weight: Math.max(0.45, weight), vowelClass: vowelClass, hasSibilant: hasSibilant };
+  }
+
+  function alignWords(samples, sampleRate, words, analysis) {
+    if (!samples || !samples.length || !Array.isArray(words) || !words.length) return null;
+    var sr = sampleRate || 44100;
+    var totalDur = samples.length / sr;
+    if (!isFinite(totalDur) || totalDur < 0.08) return null;
+
+    var data = sr === ANALYSIS_SR ? samples : resample(samples, sr, ANALYSIS_SR);
+    var N = words.length;
+    var hop = 160; // 10ms at 16 kHz
+    var win = 320; // 20ms at 16 kHz
+    var numFrames = Math.max(1, Math.floor((data.length - win) / hop) + 1);
+
+    var eDb = new Float32Array(numFrames);
+    var zcr = new Float32Array(numFrames);
+    var rawLevels = new Float32Array(numFrames);
+
+    for (var f = 0; f < numFrames; f++) {
+      var off = f * hop;
+      var sumSq = 0;
+      var crossings = 0;
+      var prev = data[off] || 0;
+      for (var i = 0; i < win; i++) {
+        var v = data[off + i] || 0;
+        sumSq += v * v;
+        if ((v >= 0 && prev < 0) || (v < 0 && prev >= 0)) crossings++;
+        prev = v;
+      }
+      var r = Math.sqrt(sumSq / win);
+      rawLevels[f] = r;
+      eDb[f] = 20 * Math.log10(r + 1e-6);
+      zcr[f] = crossings / win;
+    }
+
+    // 3-frame (30ms) triangular smoothing for stable valley/VAD detection
+    var eSmooth = new Float32Array(numFrames);
+    for (var f = 0; f < numFrames; f++) {
+      var a = f > 0 ? eDb[f - 1] : eDb[f];
+      var b = eDb[f];
+      var c = f + 1 < numFrames ? eDb[f + 1] : eDb[f];
+      eSmooth[f] = 0.25 * a + 0.5 * b + 0.25 * c;
+    }
+
+    // Adaptive noise floor & peak energy (robust to both quiet and hot mics)
+    var sortedDb = Array.prototype.slice.call(eSmooth).sort(function (x, y) { return x - y; });
+    var nfDb = sortedDb[Math.floor(sortedDb.length * 0.10)] || -80;
+    var pkDb = sortedDb[Math.min(sortedDb.length - 1, Math.floor(sortedDb.length * 0.98))] || -20;
+    var dynRange = pkDb - nfDb;
+    if (dynRange < 4 || pkDb < -62) {
+      // Essentially silent recording
+      return null;
+    }
+
+    var speechThresh = Math.max(nfDb + Math.min(10, dynRange * 0.30), pkDb - 26);
+    speechThresh = Math.min(speechThresh, pkDb - 5);
+    var consThresh = Math.max(nfDb + Math.min(5.5, dynRange * 0.18), pkDb - 34);
+
+    // Find contiguous speech islands, ignoring isolated mic-click blips (< 40ms)
+    var isSpeech = new Uint8Array(numFrames);
+    for (var f = 0; f < numFrames; f++) {
+      if (eSmooth[f] >= speechThresh || (eSmooth[f] >= consThresh && zcr[f] >= 0.14)) {
+        isSpeech[f] = 1;
+      }
+    }
+    // Bridge micro-dips <= 30ms (plosive closures inside words)
+    var gapRun = 0;
+    for (var f = 0; f < numFrames; f++) {
+      if (isSpeech[f]) {
+        if (gapRun > 0 && gapRun <= 3 && f - gapRun > 0 && isSpeech[f - gapRun - 1]) {
+          for (var g = f - gapRun; g < f; g++) isSpeech[g] = 1;
+        }
+        gapRun = 0;
+      } else {
+        gapRun++;
+      }
+    }
+    // Extract islands and drop isolated < 40ms mic clicks far from speech
+    var islands = [];
+    var curS = -1;
+    for (var f = 0; f < numFrames; f++) {
+      if (isSpeech[f] && curS < 0) curS = f;
+      else if (!isSpeech[f] && curS >= 0) {
+        islands.push({ s: curS, e: f - 1 });
+        curS = -1;
+      }
+    }
+    if (curS >= 0) islands.push({ s: curS, e: numFrames - 1 });
+    var validIslands = islands.filter(function (isl) {
+      var len = isl.e - isl.s + 1;
+      if (len >= 4) return true; // >= 40ms
+      // Keep short onset burst if within 160ms of a real island
+      return islands.some(function (o) {
+        return (o.e - o.s + 1) >= 6 && (Math.abs(o.s - isl.e) <= 16 || Math.abs(isl.s - o.e) <= 16);
+      });
+    });
+    if (!validIslands.length) validIslands = islands;
+    if (!validIslands.length) return null;
+
+    var activeStart = Math.max(0, validIslands[0].s - 3);
+    var activeEnd = Math.min(numFrames - 1, validIslands[validIslands.length - 1].e + 4);
+    var T = Math.max(1, activeEnd - activeStart + 1);
+
+    // Partial/truncated take guard: never stretch 1-2 spoken words across an 8-word phrase!
+    // Require at least ~105ms per word on multi-word phrases (>=4 words); align only fitCount words.
+    var activeDurSec = (T * hop) / ANALYSIS_SR;
+    var fitCount = N;
+    if (N >= 4 && activeDurSec < N * 0.105) {
+      fitCount = Math.max(1, Math.min(N - 1, Math.floor(activeDurSec / 0.145)));
+    }
+    var origN = N;
+    var origWords = words;
+    N = fitCount;
+    words = origWords.slice(0, fitCount);
+
+    // Precompute cumulative speech-frame count & energy for O(1) span queries
+    var prefSpeech = new Int32Array(T + 1);
+    var prefEnergy = new Float64Array(T + 1);
+    for (var t = 0; t < T; t++) {
+      var fi = activeStart + t;
+      prefSpeech[t + 1] = prefSpeech[t] + (isSpeech[fi] ? 1 : 0);
+      prefEnergy[t + 1] = prefEnergy[t] + Math.max(0, eSmooth[fi] - nfDb);
+    }
+
+    // Boundary cost B[t] at frame offset t in [0..T]: lower = better cut point
+    var B = new Float32Array(T + 1);
+    for (var t = 1; t < T; t++) {
+      var fi = activeStart + t;
+      var cur = eSmooth[fi];
+      if (!isSpeech[fi]) {
+        // Real pause / inter-word silence valley -> strongly preferred boundary!
+        B[t] = -2.6;
+        continue;
+      }
+      // Check local energy valley within +/- 40ms
+      var leftMax = cur, rightMax = cur;
+      for (var k = 1; k <= 5; k++) {
+        if (fi - k >= 0) leftMax = Math.max(leftMax, eSmooth[fi - k]);
+        if (fi + k < numFrames) rightMax = Math.max(rightMax, eSmooth[fi + k]);
+      }
+      var dip = Math.min(leftMax, rightMax) - cur;
+      var flux = (fi + 1 < numFrames ? eDb[fi + 1] : cur) - (fi > 0 ? eDb[fi - 1] : cur);
+      if (dip >= 2.0) {
+        B[t] = -1.6 * Math.min(1.2, dip / 10.0);
+      } else if (flux >= 5.5) {
+        B[t] = -0.75; // Sharp syllable/consonant onset burst
+      } else {
+        // Penalize cutting right through a loud steady vowel nucleus
+        var relLoud = clamp((cur - speechThresh) / Math.max(6, pkDb - speechThresh), 0, 1);
+        B[t] = 0.4 + 2.0 * relLoud;
+      }
+    }
+
+    // Phonetic weights for expected words
+    var phon = words.map(function (w, idx) {
+      return estimateWordPhonetics(w, idx === N - 1, N);
+    });
+    var sumW = phon.reduce(function (s, p) { return s + p.weight; }, 0) || 1;
+    var expFrames = phon.map(function (p) { return (p.weight / sumW) * T; });
+
+    // Optional per-frame F2 map from offline-v4-hybrid timeline for light vowel-class tie-breaker
+    var tl = (analysis && Array.isArray(analysis.timeline)) ? analysis.timeline : [];
+    var f2AtFrame = new Float32Array(T);
+    for (var ti = 0; ti < tl.length; ti++) {
+      var fr = Math.round(tl[ti].t * 100) - activeStart;
+      if (fr >= 0 && fr < T && tl[ti].f2) f2AtFrame[fr] = tl[ti].f2;
+    }
+
+    // Viterbi DP: dp[w * (T+1) + t] = min cost to align words 0..w-1 ending at frame t
+    var boundaries;
+    if (N === 1) {
+      boundaries = [0, T];
+    } else {
+      var strideT = T + 1;
+      var INF = 1e12;
+      var dp = new Float64Array((N + 1) * strideT);
+      var back = new Int32Array((N + 1) * strideT);
+      for (var i = 0; i < dp.length; i++) dp[i] = INF;
+      dp[0] = 0;
+
+      for (var w = 1; w <= N; w++) {
+        var exp = expFrames[w - 1];
+        var minD = Math.max(4, Math.min(Math.floor(T / (N + 1)), Math.floor(exp * 0.35)));
+        var maxD = Math.max(minD + 4, Math.min(T, Math.ceil(exp * 2.45)));
+        var tMin = (w === N) ? T : Math.max(w * 4, Math.floor(0.25 * w * (T / N)));
+        var tMax = (w === N) ? T : Math.min(T - (N - w) * 4, T);
+        var vClass = phon[w - 1].vowelClass;
+
+        for (var t = tMin; t <= tMax; t++) {
+          var bestCost = INF;
+          var bestPrev = -1;
+          var pStart = Math.max(0, t - maxD);
+          var pEnd = Math.min(t - minD, t - 1);
+          if (w === 1) { pStart = 0; pEnd = 0; }
+
+          for (var prev = pStart; prev <= pEnd; prev++) {
+            var prevCost = dp[(w - 1) * strideT + prev];
+            if (prevCost >= INF * 0.5) continue;
+            var dur = t - prev;
+            var relErr = (dur - exp) / Math.max(8, exp);
+            var durCost = 2.6 * relErr * relErr;
+            var speechCnt = prefSpeech[t] - prefSpeech[prev];
+            var silencePen = speechCnt < Math.min(3, Math.floor(dur * 0.25)) ? 4.2 : 0;
+
+            // Light acoustic F2 vowel-class tie-breaker (when timeline has F2 in this span)
+            var acBonus = 0;
+            if (vClass !== 'CENTRAL' && tl.length) {
+              var midF2 = f2AtFrame[Math.floor((prev + t) * 0.5)];
+              if (midF2 > 0) {
+                if (vClass === 'FRONT' && midF2 >= 1850) acBonus = -0.25;
+                else if (vClass === 'BACK' && midF2 <= 1450) acBonus = -0.25;
+              }
+            }
+
+            var bCost = (w < N) ? B[t] : 0;
+            var totalCost = prevCost + durCost + silencePen + bCost + acBonus;
+            if (totalCost < bestCost) {
+              bestCost = totalCost;
+              bestPrev = prev;
+            }
+          }
+          dp[w * strideT + t] = bestCost;
+          back[w * strideT + t] = bestPrev;
+        }
+      }
+
+      // Backtrack optimal boundaries; safe fallback to syllable-weighted proportional if DP infeasible
+      boundaries = new Array(N + 1);
+      if (dp[N * strideT + T] < INF * 0.5) {
+        var cur = T;
+        boundaries[N] = T;
+        for (var w = N; w >= 1; w--) {
+          cur = back[w * strideT + cur];
+          boundaries[w - 1] = cur >= 0 ? cur : 0;
+        }
+      } else {
+        boundaries[0] = 0;
+        var acc = 0;
+        for (var w = 0; w < N; w++) {
+          acc += expFrames[w];
+          boundaries[w + 1] = (w === N - 1) ? T : clamp(Math.round(acc), boundaries[w] + 1, T - (N - 1 - w));
+        }
+      }
+    }
+
+    // Refine each word window by trimming dead inter-word silence on its outer edges
+    // and aggregate high-precision offline-v4-hybrid metrics strictly from that window!
+    var results = [];
+    for (var w = 0; w < N; w++) {
+      var sF = activeStart + boundaries[w];
+      var eF = Math.max(sF + 1, activeStart + boundaries[w + 1]);
+
+      // Trim leading/trailing silence inside the word slot (keep 20ms onset/offset pad)
+      var firstSp = -1, lastSp = -1;
+      for (var fi = sF; fi < Math.min(numFrames, eF); fi++) {
+        if (isSpeech[fi]) {
+          if (firstSp < 0) firstSp = fi;
+          lastSp = fi;
+        }
+      }
+      var spoken = firstSp >= 0 && (lastSp - firstSp + 1) >= 2;
+      var trimS = spoken ? Math.max(sF, firstSp - 2) : sF;
+      var trimE = spoken ? Math.min(eF, lastSp + 3) : eF;
+      if (trimE - trimS < 4) trimE = Math.min(numFrames, trimS + 4);
+
+      var sliceStart = clamp((trimS * hop) / ANALYSIS_SR, 0, Math.max(0, totalDur - 0.08));
+      var sliceEnd = clamp((trimE * hop + win * 0.5) / ANALYSIS_SR, sliceStart + 0.08, totalDur);
+      var sliceDur = Math.max(0.08, sliceEnd - sliceStart);
+
+      // Gather offline-v4-hybrid timeline frames strictly inside this aligned word
+      var wFrames = [];
+      for (var ti = 0; ti < tl.length; ti++) {
+        if (tl[ti].t >= sliceStart - 0.015 && tl[ti].t <= sliceEnd + 0.015) {
+          wFrames.push(tl[ti]);
+        }
+      }
+      var f0s = wFrames.map(function (x) { return x.f0; }).filter(function (v) { return v > 0; });
+      var f2s = wFrames.map(function (x) { return x.f2; }).filter(function (v) { return v > 0; });
+      var ws  = wFrames.map(function (x) { return x.weight; }).filter(function (v) { return isFinite(v); });
+
+      // If the word IS genuinely spoken (e.g. short function word like "The") but fell just
+      // below the whole-take vowel gate, measure THIS exact PCM slice directly (never fake!).
+      if (spoken && (!f0s.length || !f2s.length)) {
+        var sIdx = Math.max(0, Math.floor(sliceStart * ANALYSIS_SR));
+        var eIdx = Math.min(data.length, Math.ceil(sliceEnd * ANALYSIS_SR));
+        if (eIdx - sIdx >= FRAME_SIZE) {
+          var subStep = 160;
+          for (var off = sIdx; off + FRAME_SIZE <= eIdx; off += subStep) {
+            var fr = data.subarray(off, off + FRAME_SIZE);
+            var lvl = rms(fr);
+            if (lvl < 0.003) continue;
+            var est = yin(fr, ANALYSIS_SR, 60, 520);
+            if (!est || est.clarity < 0.45) continue;
+            f0s.push(est.f0);
+            var poles = burgFormantCandidates(fr, ANALYSIS_SR, est.f0 >= 165 ? 5500 : 5000);
+            if (poles && poles.length >= 2) {
+              var pSorted = poles.slice().sort(function (a, b) { return a.freq - b.freq; });
+              var candF2 = pSorted.find(function (p) { return p.freq >= 700 && p.freq <= 3300 && p.freq > pSorted[0].freq + 180; });
+              if (candF2) {
+                f2s.push(candF2.freq);
+                var gl = iseliGlottalWeight(fr, ANALYSIS_SR, est.f0, { f1: pSorted[0].freq, f2: candF2.freq, f3: pSorted[2] ? pSorted[2].freq : 2700, b1: 90, b2: 120, b3: 165 });
+                if (gl && gl.h1h2Star !== null) ws.push(clamp((12 - gl.h1h2Star) / 16, 0, 1));
+              }
+            }
+          }
+        }
+      }
+
+      var hasRealVoicing = spoken && f0s.length > 0 && f2s.length > 0;
+      results.push({
+        word: words[w],
+        sliceStart: Math.round(sliceStart * 1000) / 1000,
+        sliceDur: Math.round(sliceDur * 1000) / 1000,
+        spoken: spoken,
+        measured: hasRealVoicing,
+        frameCount: Math.max(wFrames.length, f0s.length),
+        f0: hasRealVoicing ? Math.round(median(f0s)) : null,
+        f2: hasRealVoicing ? Math.round(median(f2s)) : null,
+        weight: (hasRealVoicing && ws.length) ? Math.round(median(ws) * 1000) / 1000 : null,
+        syllables: phon[w].syllables
+      });
+    }
+
+    // Append genuinely unspoken trailing words (if user stopped early) with ZERO fake measurements
+    var activeEndSec = Math.round(clamp((activeEnd * hop + win * 0.5) / ANALYSIS_SR, 0, totalDur) * 1000) / 1000;
+    for (var uw = fitCount; uw < origN; uw++) {
+      results.push({
+        word: origWords[uw],
+        sliceStart: Math.max(0, Math.min(totalDur - 0.08, activeEndSec)),
+        sliceDur: 0.08,
+        spoken: false,
+        measured: false,
+        frameCount: 0,
+        f0: null,
+        f2: null,
+        weight: null,
+        syllables: estimateWordPhonetics(origWords[uw], uw === origN - 1, origN).syllables
+      });
+    }
+
+    return {
+      words: results,
+      activeStart: Math.round((activeStart * hop) / ANALYSIS_SR * 1000) / 1000,
+      activeEnd: activeEndSec,
+      totalDur: Math.round(totalDur * 1000) / 1000,
+      partialTake: fitCount < origN,
+      spokenCount: results.filter(function (r) { return r.spoken; }).length,
+      measuredCount: results.filter(function (r) { return r.measured; }).length
     };
   }
 
@@ -1551,6 +1964,8 @@
     messaSymmetry: messaSymmetry,
     centsFromHz: centsFromHz,
     analyseBuffer: analyseBuffer,
+    estimateWordPhonetics: estimateWordPhonetics,
+    alignWords: alignWords,
     median: median,
     percentile: percentile,
     rms: rms

@@ -1126,7 +1126,9 @@
             : Math.max(0.28, dur / total);
           app.playbackTimer = sliceDur;
           app.playbackDur = sliceDur;
+          try { if (this._wordSrc) this._wordSrc.stop(); } catch (e) {}
           const src = this.ctx.createBufferSource();
+          this._wordSrc = src;
           src.buffer = this.recordedAudioBuf;
           src.connect(this.ctx.destination);
           src.start(0, start, sliceDur);
@@ -6084,23 +6086,24 @@
       const cx = -totalW / 2 + step * (idx + 0.5);
       seg.position.x = cx;
 
-      const weight = Math.max(0.20, Math.min(0.92, wd.weight || 0.45));
-      const f2 = wd.f2 || medianF2;
-      const f0 = wd.f0 || 190;
-      const isStress = !!wd.flat || weight >= 0.66;
+      const isUnmeasured = wd.measured === false || !Number.isFinite(wd.f2);
+      const weight = isUnmeasured ? 0.25 : Math.max(0.20, Math.min(0.92, wd.weight || 0.45));
+      const f2 = isUnmeasured ? medianF2 : wd.f2;
+      const f0 = Number.isFinite(wd.f0) ? wd.f0 : 190;
+      const isStress = !isUnmeasured && (!!wd.flat || weight >= 0.66);
 
-      // Height = Resonance / Oral-space brightness (normalized 0.24..1.0)
-      const brightNorm = Math.max(0.24, Math.min(1.0, 0.58 + (f2 - 1750) / 1450));
+      // Height = Resonance / Oral-space brightness (unmeasured words sit low & muted, zero fake height!)
+      const brightNorm = isUnmeasured ? 0.14 : Math.max(0.24, Math.min(1.0, 0.58 + (f2 - 1750) / 1450));
       const colH = maxColH * brightNorm;
 
       // Thickness = Vocal Weight (sleek 0.065 when light -> hefty 0.19 when heavy)
       const colW = Math.min(step * 0.62, 0.065 + weight * 0.135);
       const colD = 0.075 + weight * 0.06;
 
-      // Vivid unlit saturated pastel colors (never washed white under studio key light!)
-      const colHex = isStress
-        ? 0xf38ba8
-        : (brightNorm >= 0.62 ? 0x5fe0cf : 0xa486e8);
+      // Vivid unlit saturated pastel colors (muted slate for genuinely quiet/unmeasured words)
+      const colHex = isUnmeasured
+        ? 0x585b70
+        : (isStress ? 0xf38ba8 : (brightNorm >= 0.62 ? 0x5fe0cf : 0xa486e8));
 
       const colMat = new THREE.MeshBasicMaterial({
         color: colHex,
@@ -6415,17 +6418,25 @@
       state = app.takeIsDemo ? 'SAMPLE' : 'LIVE';
     } else if (app.phase === 'breakdown' && app.wordResults.length) {
       const wd = app.selectedWordIdx >= 0 ? app.wordResults[app.selectedWordIdx] : null;
-      const avg = (key) => Math.round(app.wordResults.reduce((sum, w) => sum + w[key], 0) / app.wordResults.length);
-      f0 = wd ? wd.f0 : avg('f0');
-      f2 = wd ? wd.f2 : avg('f2');
-      weight = wd ? wd.weight : (app.wordResults.reduce((sum, w) => sum + w.weight, 0) / app.wordResults.length);
+      const avg = (key) => {
+        const vals = app.wordResults.map((w) => w[key]).filter((v) => Number.isFinite(v));
+        return vals.length ? Math.round(vals.reduce((sum, v) => sum + v, 0) / vals.length) : null;
+      };
+      const avgW = () => {
+        const vals = app.wordResults.map((w) => w.weight).filter((v) => Number.isFinite(v));
+        return vals.length ? vals.reduce((sum, v) => sum + v, 0) / vals.length : null;
+      };
+      f0 = wd ? (Number.isFinite(wd.f0) ? wd.f0 : null) : avg('f0');
+      f2 = wd ? (Number.isFinite(wd.f2) ? wd.f2 : null) : avg('f2');
+      weight = wd ? (Number.isFinite(wd.weight) ? wd.weight : null) : avgW();
       take = app.takeDuration || null;
       state = app.takeIsDemo ? 'SAMPLE / HOLD' : 'HOLD';
     } else if (app.phase === 'casting' || app.phase === 'pulling') {
       state = app.phase === 'casting' ? 'ANALYZE' : 'PULL';
       take = app.takeDuration || null;
       if (app.wordResults.length) {
-        weight = app.wordResults.reduce((sum, w) => sum + w.weight, 0) / app.wordResults.length;
+        const wv = app.wordResults.map((w) => w.weight).filter((v) => Number.isFinite(v));
+        if (wv.length) weight = wv.reduce((sum, v) => sum + v, 0) / wv.length;
       }
     } else if (app.takes.length) {
       const last = app.takes.slice().reverse().find((entry) => entry.trackId === app.trackId);
@@ -7400,7 +7411,7 @@
     app.appInfo = info;
     const version = byId('appVersion');
     const build = byId('appBuild');
-    if (version) version.textContent = (info && info.version) || '1.1.0';
+    if (version) version.textContent = (info && info.version) || '1.7.1';
     if (build) build.textContent = info ? (info.packaged ? 'macOS app' : 'macOS development') : 'web edition';
   }
 
@@ -8902,21 +8913,94 @@
 
     if (app.usedRealMic) {
       const frames = AudioEngine.liveFrames || [];
-      if (frames.length >= Math.max(8, activeWords.length)) {
+      const recBuf = AudioEngine.recordedAudioBuf;
+      const bufDur = (recBuf && Number.isFinite(recBuf.duration) && recBuf.duration > 0.1)
+        ? recBuf.duration
+        : Math.max(0.12, duration);
+
+      // Run offline Viterbi DP forced word aligner directly on decoded PCM when available
+      let alignedPack = null;
+      if (!sliceTake && recBuf && DSP && typeof DSP.alignWords === 'function') {
+        try {
+          const chCount = recBuf.numberOfChannels || 1;
+          let mono;
+          if (chCount === 1) {
+            mono = recBuf.getChannelData(0);
+          } else {
+            mono = new Float32Array(recBuf.length);
+            for (let c = 0; c < chCount; c++) {
+              const cd = recBuf.getChannelData(c);
+              for (let i = 0; i < recBuf.length; i++) mono[i] += cd[i] / chCount;
+            }
+          }
+          alignedPack = DSP.alignWords(mono, recBuf.sampleRate, activeWords, app.lastAcoustics);
+        } catch (e) {
+          alignedPack = null;
+        }
+      }
+
+      const hasAligned = alignedPack && Array.isArray(alignedPack.words) && alignedPack.words.length === activeWords.length && alignedPack.spokenCount > 0;
+      const hasLive = frames.length >= Math.max(8, activeWords.length);
+
+      if (hasAligned || hasLive) {
         const n = activeWords.length;
+        const takeF0Fallback = (app.lastAcoustics && Number.isFinite(Number(app.lastAcoustics.f0)))
+          ? Math.round(Number(app.lastAcoustics.f0))
+          : (frames.length ? Math.round(frames.reduce((a, b) => a + b.f0, 0) / frames.length) : tr.f0Target[0]);
+        const takeF2Fallback = (app.lastAcoustics && Number.isFinite(Number(app.lastAcoustics.f2)))
+          ? Math.round(Number(app.lastAcoustics.f2))
+          : (frames.length ? Math.round(frames.reduce((a, b) => a + b.f2, 0) / frames.length) : tr.f2Target[0]);
+        const takeWFallback = (app.lastAcoustics && Number.isFinite(Number(app.lastAcoustics.weightNorm)))
+          ? Number(app.lastAcoustics.weightNorm)
+          : (frames.length ? frames.reduce((a, b) => a + b.weight, 0) / frames.length : 0.45);
+
         results = activeWords.map((word, idx) => {
-          const s = Math.floor((idx / n) * frames.length);
-          const e = Math.max(s + 1, Math.floor(((idx + 1) / n) * frames.length));
-          const sl = frames.slice(s, e);
-          const avgF0 = Math.round(sl.reduce((a, b) => a + b.f0, 0) / sl.length);
-          const avgF2 = Math.round(sl.reduce((a, b) => a + b.f2, 0) / sl.length);
-          const avgW  = sl.reduce((a, b) => a + b.weight, 0) / sl.length;
+          const al = hasAligned ? alignedPack.words[idx] : null;
+          let avgF0, avgF2, avgW, sliceStart, sliceDur, spoken, measured;
+          if (al) {
+            sliceStart = al.sliceStart;
+            sliceDur = al.sliceDur;
+            spoken = !!al.spoken;
+            measured = !!(al.measured && Number.isFinite(al.f0) && Number.isFinite(al.f2));
+            avgF0 = measured ? al.f0 : null;
+            avgF2 = measured ? al.f2 : null;
+            avgW  = (measured && Number.isFinite(al.weight)) ? al.weight : null;
+          } else {
+            sliceStart = (idx / n) * bufDur;
+            sliceDur = Math.max(0.12, bufDur / n);
+            const tl = (app.lastAcoustics && Array.isArray(app.lastAcoustics.timeline)) ? app.lastAcoustics.timeline : [];
+            const tlWin = tl.filter((x) => x.t >= sliceStart && x.t <= sliceStart + sliceDur);
+            if (tlWin.length) {
+              const f0s = tlWin.map((x) => x.f0).filter((v) => Number.isFinite(v));
+              const f2s = tlWin.map((x) => x.f2).filter((v) => Number.isFinite(v));
+              const ws  = tlWin.map((x) => x.weight).filter((v) => Number.isFinite(v));
+              avgF0 = f0s.length ? Math.round(DSP.median(f0s)) : null;
+              avgF2 = f2s.length ? Math.round(DSP.median(f2s)) : null;
+              avgW  = ws.length ? DSP.median(ws) : null;
+              spoken = f0s.length > 0;
+              measured = f0s.length > 0 && f2s.length > 0;
+            } else if (frames.length) {
+              const s = Math.floor((idx / n) * frames.length);
+              const e = Math.max(s + 1, Math.floor(((idx + 1) / n) * frames.length));
+              const sl = frames.slice(s, e);
+              avgF0 = Math.round(sl.reduce((a, b) => a + b.f0, 0) / sl.length);
+              avgF2 = Math.round(sl.reduce((a, b) => a + b.f2, 0) / sl.length);
+              avgW  = sl.reduce((a, b) => a + b.weight, 0) / sl.length;
+              spoken = true;
+              measured = true;
+            } else {
+              avgF0 = null; avgF2 = null; avgW = null; spoken = false; measured = false;
+            }
+          }
 
           let flat = false, concept = 'resonance_f2', cue = '';
           const vowelClass = Curriculum ? Curriculum.vowelClassFor(word) : 'CENTRAL';
           const f2Range = Curriculum ? Curriculum.f2TargetFor(app.trackId, vowelClass) : tr.f2Target;
-          const f2HighGuard = app.trackId === 'singer' && avgF0 > 280;
-          if (app.trackId === 'fem' && !f2HighGuard && avgF2 < f2Range[0]) {
+          const f2HighGuard = app.trackId === 'singer' && Number.isFinite(avgF0) && avgF0 > 280;
+          if (!measured) {
+            flat = false; concept = 'quiet';
+            cue = `**"${word}"** didn't have enough voiced sound to measure honestly on this take, so i left it ungraded.`;
+          } else if (app.trackId === 'fem' && !f2HighGuard && avgF2 < f2Range[0]) {
             flat = true; concept = 'resonance_f2';
             cue = `on **"${word}"** (${avgF0} hz, ${vowelClass.toLowerCase()} vowel), your [[resonance_f2|F2 resonance]] slipped to ${avgF2} hz.\nlift a gentle [[tongue_arch|tongue arch]] forward - remember [[skull_conduction|skull conduction]] makes it feel *deeper* in your head when it lands!`;
           } else if (app.trackId === 'masc' && !f2HighGuard && avgF2 > f2Range[1]) {
@@ -8935,11 +9019,8 @@
             flat = true; concept = 'pitch_floor';
             cue = `your [[pitch_floor|pitch floor]] drifted to ${avgF0} hz on **"${word}"**.\nsave one easy pocket of [[breath|breath]] for the end of the line!`;
           }
-          const wordsCount = n;
-          const sliceStart = (idx / wordsCount) * Math.max(0.12, duration);
-          const sliceDur = Math.max(0.12, duration / wordsCount);
           if (sliceTake) { flat = false; concept = 'slice'; cue = ''; }
-          return { word, f0: avgF0, f2: avgF2, weight: avgW, flat, concept, cue, sliceStart, sliceDur };
+          return { word, f0: avgF0, f2: avgF2, weight: avgW, flat, concept, cue, sliceStart, sliceDur, spoken, measured };
         });
       } else {
         refusedFrames = frames.length;
@@ -8966,8 +9047,10 @@
     }
 
     app.wordResults = results;
-    const avgF0 = Math.round(app.wordResults.reduce((s, w) => s + w.f0, 0) / app.wordResults.length);
-    const avgF2 = Math.round(app.wordResults.reduce((s, w) => s + w.f2, 0) / app.wordResults.length);
+    const measuredF0s = app.wordResults.map((w) => w.f0).filter((v) => Number.isFinite(v));
+    const measuredF2s = app.wordResults.map((w) => w.f2).filter((v) => Number.isFinite(v));
+    const avgF0 = measuredF0s.length ? Math.round(measuredF0s.reduce((s, v) => s + v, 0) / measuredF0s.length) : 0;
+    const avgF2 = measuredF2s.length ? Math.round(measuredF2s.reduce((s, v) => s + v, 0) / measuredF2s.length) : 0;
     const measuredF0 = app.lastAcoustics && Number.isFinite(Number(app.lastAcoustics.f0))
       ? Math.round(Number(app.lastAcoustics.f0)) : avgF0;
     const measuredF2 = app.lastAcoustics && Number.isFinite(Number(app.lastAcoustics.f2))
@@ -8975,6 +9058,22 @@
     const acoustics = app.lastAcoustics
       ? Object.assign({}, app.lastAcoustics, { f0: measuredF0, f2: measuredF2 })
       : null;
+
+    const measuredWordsCount = app.wordResults.filter((w) => w.measured !== false && Number.isFinite(w.f0)).length;
+    if (!isDemo && app.usedRealMic && !sliceTake && activeWords.length >= 4 && measuredWordsCount < Math.ceil(activeWords.length * 0.5)) {
+      app.lastAcoustics = null;
+      app.lastPathEvent = null;
+      app.phase = 'idle';
+      app.recordingStartedAt = 0;
+      app.usedRealMic = false;
+      app.takeIsDemo = false;
+      setMicStatus(`Only caught ${measuredWordsCount} of ${activeWords.length} words clearly.`);
+      speak(`i only caught **${measuredWordsCount} of ${activeWords.length} words** clearly on that take, so nothing was saved and the path did not move.\n\ntry speaking the full line at a comfortable pace so every word gets measured honestly.`, [
+        { label: 'try again', primary: true, onClick: () => triggerTake(false) }
+      ], { face: ':3c', glyph: '○' });
+      reportNativeState();
+      return;
+    }
 
     if (!isDemo && app.usedRealMic && (!acoustics || !Number.isFinite(Number(acoustics.f0)) || !Number.isFinite(Number(acoustics.confidence)))) {
       // A failed decode is not a take. Do not fall back to rough live-frame
@@ -9400,7 +9499,8 @@
         ...(hasTakeAudio() && AudioVault.hasPrior() ? [{ label: '▶ prev take', onClick: playVaultPrior }] : []),
         ...somaticActions()
       ];
-      speak(`slice ${idx + 1} of 4 · ${wd.f0} hz · ${wd.f2} hz\nthis is a 3-second slice of your take. tap the next slice to compare the shape.`, actions, { face: ':3', glyph: '▦' });
+      const slRead = Number.isFinite(wd.f0) && Number.isFinite(wd.f2) ? `slice ${idx + 1} of 4 · ${wd.f0} hz · ${wd.f2} hz` : `slice ${idx + 1} of 4 · quiet window`;
+      speak(`${slRead}\nthis is a 3-second slice of your take. tap the next slice to compare the shape.`, actions, { face: ':3', glyph: '▦' });
       return;
     }
 
@@ -9433,7 +9533,7 @@
 
     if (app.trackId === 'singer') {
       actions.push({ label: '♪ ref', ariaLabel: 'Play the reference phrase', onClick: playReference });
-      actions.push({ label: '♪ root', ariaLabel: 'Anchor the comfort root to this word', onClick: () => anchorRootFromHz(wd.f0) });
+      if (Number.isFinite(wd.f0) && wd.f0 >= 60) actions.push({ label: '♪ root', ariaLabel: 'Anchor the comfort root to this word', onClick: () => anchorRootFromHz(wd.f0) });
     }
     if (hasTakeAudio() && AudioVault.hasPrior()) {
       actions.push({ label: '▶ prev take', ariaLabel: 'Hear the previous take from memory', onClick: playVaultPrior });
@@ -9441,7 +9541,9 @@
     if (!app.takeIsDemo) actions.push(...somaticActions());
 
     const prefix = app.takeIsDemo ? 'sample run, nothing saved. ' : '';
-    if (wd.flat) {
+    if (wd.measured === false || !Number.isFinite(wd.f0)) {
+      speak(prefix + (wd.cue || `**"${wd.word}"** didn't have enough voiced sound to measure honestly on this take, so i left it ungraded.`), actions, { face: ':3' });
+    } else if (wd.flat) {
       const lastAc = app.takes.length ? app.takes[app.takes.length - 1].acoustics : null;
       const hintLine = bellAcousticHint(lastAc, app.trackId);
       const peakCue = !app.takeIsDemo && app.lastSpectrogram3d ? `see that coral peak on **"${wd.word}"** on the 3D relief? ` : '';

@@ -314,5 +314,152 @@ test('BellData: wordMemory round-trip persists struggled words', () => {
   assert.strictEqual(p.wordMemory[0].misses, 2);
 });
 
+
+// --- Forced Acoustic Word Alignment Tests (v1.7.0) ---
+(function testForcedWordAlignment() {
+  const sr = 16000;
+  function makeSpokenPhrase(specs, leadSec, trailSec) {
+    const totalSec = leadSec + specs.reduce((s, x) => s + x.dur + (x.pause || 0), 0) + trailSec;
+    const buf = new Float32Array(Math.round(totalSec * sr));
+    // Subtle room noise floor (~ -58 dB)
+    for (let i = 0; i < buf.length; i++) {
+      buf[i] = (Math.sin(i * 12.9898) * 43758.5453 % 1) * 0.0008;
+    }
+    const groundTruth = [];
+    let cursor = leadSec;
+    specs.forEach((sp) => {
+      const s0 = Math.round(cursor * sr);
+      const len = Math.round(sp.dur * sr);
+      const f0 = sp.f0 || 210;
+      const f2 = sp.f2 || 1950;
+      for (let i = 0; i < len && s0 + i < buf.length; i++) {
+        const t = i / sr;
+        const env = Math.sin(Math.PI * (i / len));
+        // Harmonic pulse + formant resonance
+        const sig = 0.25 * Math.sin(2 * Math.PI * f0 * t)
+                  + 0.18 * Math.sin(2 * Math.PI * (f0 * 2) * t)
+                  + 0.14 * Math.sin(2 * Math.PI * f2 * t);
+        buf[s0 + i] += env * sig;
+      }
+      groundTruth.push({ word: sp.word, start: cursor, end: cursor + sp.dur });
+      cursor += sp.dur + (sp.pause || 0);
+    });
+    return { buf, groundTruth };
+  }
+
+  // Test 1: Heavy leading/trailing silence (1.8s lead, 1.6s trail) + uneven word lengths + mid-phrase pause!
+  const specs = [
+    { word: 'The',         dur: 0.16, pause: 0.05, f0: 215, f2: 1700 },
+    { word: 'twilight',    dur: 0.48, pause: 0.07, f0: 225, f2: 2150 },
+    { word: 'lanterns',    dur: 0.46, pause: 0.24, f0: 220, f2: 1850 }, // 240ms breath pause!
+    { word: 'glow',        dur: 0.34, pause: 0.06, f0: 210, f2: 1250 },
+    { word: 'softly',      dur: 0.42, pause: 0.06, f0: 218, f2: 1550 },
+    { word: 'over',        dur: 0.32, pause: 0.05, f0: 212, f2: 1350 },
+    { word: 'the',         dur: 0.15, pause: 0.04, f0: 205, f2: 1650 },
+    { word: 'observatory', dur: 0.78, pause: 0.00, f0: 198, f2: 1750 },
+  ];
+  const { buf, groundTruth } = makeSpokenPhrase(specs, 1.8, 1.6);
+  // Inject a 15ms mic click at 0.12s to verify click rejection!
+  for (let i = 0; i < 200; i++) buf[Math.round(0.12 * sr) + i] += 0.22 * Math.sin(i * 0.5);
+
+  const analysis = BellDSP.analyseBuffer(buf, sr);
+  const aligned = BellDSP.alignWords(buf, sr, specs.map((s) => s.word), analysis);
+  assert(aligned && aligned.words.length === specs.length, 'alignWords returns all words');
+  assert(aligned.spokenCount === specs.length, `all words detected as spoken (got ${aligned.spokenCount}/${specs.length})`);
+  assert(aligned.activeStart >= 1.65 && aligned.activeStart <= 1.85, `leading silence + click trimmed (activeStart=${aligned.activeStart}s)`);
+
+  let maxMidErr = 0;
+  for (let i = 0; i < specs.length; i++) {
+    const gt = groundTruth[i];
+    const al = aligned.words[i];
+    const gtMid = (gt.start + gt.end) * 0.5;
+    const alMid = al.sliceStart + al.sliceDur * 0.5;
+    const err = Math.abs(alMid - gtMid);
+    if (err > maxMidErr) maxMidErr = err;
+    // Verify each aligned word actually overlaps its ground-truth word!
+    const overlap = Math.min(gt.end, al.sliceStart + al.sliceDur) - Math.max(gt.start, al.sliceStart);
+    assert(overlap > 0.05, `word "${gt.word}" overlaps ground truth (overlap=${overlap.toFixed(3)}s, al=[${al.sliceStart},${(al.sliceStart+al.sliceDur).toFixed(2)}], gt=[${gt.start.toFixed(2)},${gt.end.toFixed(2)}])`);
+  }
+  assert(maxMidErr < 0.18, `word midpoint error stays tight across uneven lengths & pauses (maxMidErr=${maxMidErr.toFixed(3)}s)`);
+  console.log(`  [PASS] Forced Word Aligner: ${aligned.spokenCount}/${specs.length} spoken, activeStart=${aligned.activeStart}s (gt 1.80s), maxMidErr=${(maxMidErr*1000).toFixed(0)}ms`);
+})();
+
+
+// --- Rigorous Zero-Fake & Continuous Speech Stress Tests (v1.7.0) ---
+(function testAlignmentRigorousEdgeCases() {
+  const sr = 16000;
+
+  // Case A: Pure silence / room noise ONLY -> MUST return null (ZERO fake measurements!)
+  const silentBuf = new Float32Array(sr * 3);
+  for (let i = 0; i < silentBuf.length; i++) silentBuf[i] = (Math.sin(i * 17.3) % 1) * 0.0004;
+  const silentAl = BellDSP.alignWords(silentBuf, sr, ['The', 'twilight', 'lanterns'], BellDSP.analyseBuffer(silentBuf, sr));
+  assert(silentAl === null, 'pure silence MUST return null (zero fake measurements)');
+
+  // Case B: Continuous connected speech (ZERO silence gaps between words, only ~6dB consonant dips!)
+  const connSpecs = [
+    { word: 'Sweet',  dur: 0.34, f0: 230, f2: 2550 },
+    { word: 'silver', dur: 0.44, f0: 225, f2: 2050 },
+    { word: 'tea',    dur: 0.30, f0: 235, f2: 2650 },
+    { word: 'glows',  dur: 0.46, f0: 210, f2: 1180 },
+  ];
+  const lead = 0.65, trail = 0.75;
+  const totalSec = lead + connSpecs.reduce((s, x) => s + x.dur, 0) + trail;
+  const connBuf = new Float32Array(Math.round(totalSec * sr));
+  for (let i = 0; i < connBuf.length; i++) connBuf[i] = (Math.sin(i * 12.9898) % 1) * 0.0007;
+  let cur = lead;
+  const connGt = [];
+  connSpecs.forEach((sp) => {
+    const s0 = Math.round(cur * sr), len = Math.round(sp.dur * sr);
+    for (let i = 0; i < len && s0 + i < connBuf.length; i++) {
+      const t = i / sr;
+      // Dip only to 0.35x at boundaries (never silent!) to simulate true connected speech
+      const env = 0.35 + 0.65 * Math.sin(Math.PI * (i / len));
+      connBuf[s0 + i] += env * (0.24 * Math.sin(2 * Math.PI * sp.f0 * t) + 0.16 * Math.sin(2 * Math.PI * sp.f2 * t));
+    }
+    connGt.push({ word: sp.word, start: cur, end: cur + sp.dur });
+    cur += sp.dur;
+  });
+  const connAn = BellDSP.analyseBuffer(connBuf, sr);
+  const connAl = BellDSP.alignWords(connBuf, sr, connSpecs.map((s) => s.word), connAn);
+  assert(connAl && connAl.spokenCount === 4, `connected speech aligns all 4 words (got ${connAl && connAl.spokenCount})`);
+  let connMaxErr = 0;
+  for (let i = 0; i < 4; i++) {
+    const gtMid = (connGt[i].start + connGt[i].end) * 0.5;
+    const alMid = connAl.words[i].sliceStart + connAl.words[i].sliceDur * 0.5;
+    connMaxErr = Math.max(connMaxErr, Math.abs(alMid - gtMid));
+    assert(connAl.words[i].measured === true, `connected word "${connGt[i].word}" has real measured acoustics`);
+  }
+  assert(connMaxErr < 0.14, `connected speech midpoint error tight (${(connMaxErr*1000).toFixed(0)}ms)`);
+
+  // Case C: Unvoiced whisper / breath only (high-freq noise, zero F0 voicing) -> MUST NOT fabricate F0/F2!
+  const whisperBuf = new Float32Array(sr * 2);
+  let seed = 42;
+  for (let i = Math.round(0.4 * sr); i < Math.round(1.5 * sr); i++) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    whisperBuf[i] = ((seed / 4294967296) - 0.5) * 0.18;
+  }
+  const whAn = BellDSP.analyseBuffer(whisperBuf, sr);
+  const whAl = BellDSP.alignWords(whisperBuf, sr, ['soft', 'breath'], whAn);
+  if (whAl) {
+    whAl.words.forEach((w) => {
+      assert(w.measured === false && w.f0 === null && w.f2 === null, `unvoiced whisper "${w.word}" must not fabricate F0/F2 (got f0=${w.f0}, f2=${w.f2})`);
+    });
+  }
+
+  // Case D: Truncated take (only 2 words spoken for an 8-word phrase -> MUST NOT stretch into 8 fake words!)
+  const truncBuf = new Float32Array(sr * 2);
+  for (let i = Math.round(0.4 * sr); i < Math.round(0.95 * sr); i++) {
+    const t = i / sr;
+    truncBuf[i] = 0.25 * Math.sin(2 * Math.PI * 220 * t) + 0.14 * Math.sin(2 * Math.PI * 2100 * t);
+  }
+  const trAn = BellDSP.analyseBuffer(truncBuf, sr);
+  const trAl = BellDSP.alignWords(truncBuf, sr, ['The', 'twilight', 'lanterns', 'glow', 'softly', 'over', 'the', 'water'], trAn);
+  assert(trAl && trAl.partialTake === true, 'short 0.55s speech for 8-word phrase MUST be flagged partialTake=true');
+  assert(trAl.measuredCount < 5, `truncated take must leave trailing unspoken words unmeasured (got ${trAl.measuredCount}/8)`);
+  assert(trAl.words[7].measured === false && trAl.words[7].f0 === null, 'unspoken final word must have measured=false and f0=null');
+
+  console.log(`  [PASS] Rigorous Zero-Fake & Connected-Speech Calibration: silence=null, connected maxErr=${(connMaxErr*1000).toFixed(0)}ms, whisper=ungraded (0 fake Hz)`);
+})();
+
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);

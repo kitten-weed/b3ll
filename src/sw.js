@@ -4,7 +4,7 @@
  * Bell offline-first Service Worker (v1.2.0)
  * Caches only local parlor assets so the PWA runs with zero network access.
  */
-const CACHE_NAME = 'bell-parlor-v1.2.0';
+const CACHE_NAME = 'bell-parlor-v1.7.1';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './app.js',
   './bell-data.js',
   './bell-curriculum.js',
+  './bell-neural.js',
   './bell-dsp.js',
   './bell-audio-vault.js',
   './bell-rig.js',
