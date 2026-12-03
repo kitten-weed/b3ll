@@ -3617,3 +3617,39 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
 .practice-card.demo::before { font-size: 18px; }
 .hud-hex-glyph { font-size: 18px; }
 .sheet-answer-close { font-size: 20px; }
+
+/* Subtle chat box hide/restore toggle */
+.bubble-hide-btn {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.72;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+.bubble-hide-btn:hover, .bubble-hide-btn:focus-visible {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.12);
+}
+.speech-bubble.collapsed {
+  width: auto !important;
+  min-width: 96px;
+  max-height: none;
+  padding: 6px 10px !important;
+  cursor: pointer;
+}
+.speech-bubble.collapsed .speech-scroll,
+.speech-bubble.collapsed .speech-actions,
+.speech-bubble.collapsed .console-level {
+  display: none !important;
+}
+.speech-bubble.collapsed .bubble-nameplate {
+  margin-bottom: 0 !important;
+  position: static !important;
+  transform: none !important;
+}

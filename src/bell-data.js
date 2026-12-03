@@ -78,6 +78,7 @@
       singRootMidi: 57,
       deckSlots: defaultDeckSlots(),
       takes: [],
+      wordMemory: [],
       sessionsCount: 0,
       path: {},
       settings: defaultSettings()
@@ -265,6 +266,32 @@
     return path;
   }
 
+  function sanitizeWordMemory(raw) {
+    if (!Array.isArray(raw)) return [];
+    var out = [];
+    var seen = {};
+    for (var i = 0; i < raw.length; i++) {
+      var item = raw[i];
+      if (!item || typeof item !== 'object') continue;
+      var w = typeof item.word === 'string' ? item.word.trim().toLowerCase().slice(0, 32) : '';
+      if (!w) continue;
+      var tr = trackIdFor(item.trackId) || 'fem';
+      var key = tr + ':' + w;
+      if (seen[key]) continue;
+      seen[key] = true;
+      out.push({
+        word: w,
+        trackId: tr,
+        misses: clamp(Math.floor(Number(item.misses) || 0), 0, 999),
+        hits: clamp(Math.floor(Number(item.hits) || 0), 0, 999),
+        lastMissed: isFiniteNumber(Number(item.lastMissed)) ? Math.floor(Number(item.lastMissed)) : 0,
+        lastCue: typeof item.lastCue === 'string' ? item.lastCue.slice(0, 140) : '',
+        phrase: typeof item.phrase === 'string' ? item.phrase.slice(0, 140) : ''
+      });
+    }
+    return out.slice(-50);
+  }
+
   function sanitizeProfile(raw) {
     var profile = defaultProfile();
     if (!raw || typeof raw !== 'object') return profile;
@@ -293,6 +320,7 @@
       profile.path = raw.path.schema === 2 ? raw.path : migrateLegacyPath(raw.path);
     }
 
+    profile.wordMemory = sanitizeWordMemory(raw.wordMemory);
     profile.settings = sanitizeSettings(raw.settings);
     return profile;
   }

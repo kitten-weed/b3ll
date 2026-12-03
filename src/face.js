@@ -389,7 +389,7 @@
       return;
     }
 
-    // 'open' and 'a' — a tall dark vowel with a bright rim.
+    // 'open' and 'a', a tall dark vowel with a bright rim.
     const rx = name === 'a' ? 4.6 : 3.8;
     const ry = name === 'a' ? 5.4 : 4.6;
     ellipse(ctx, cx, 43, rx, ry, PALETTE.pupil, true);

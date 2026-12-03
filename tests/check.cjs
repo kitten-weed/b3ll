@@ -137,9 +137,9 @@ test('BellCurriculum: 19 nodes across 3 units (6 + 7 + 6)', () => {
   assert.deepEqual(BellCurriculum.UNITS.map((u) => u.lessons.length), [6, 7, 6]);
 });
 
-test('BellCurriculum: 12 authored deck lines for every track', () => {
+test('BellCurriculum: 28 authored deck lines for every track', () => {
   ['fem', 'masc', 'nb', 'singer'].forEach((id) => {
-    assert.equal(BellCurriculum.DECKS[id].length, 12, `${id} deck length`);
+    assert.equal(BellCurriculum.DECKS[id].length, 28, `${id} deck length`);
     BellCurriculum.DECKS[id].forEach((line, idx) => {
       assert.ok(line.text && line.text.length > 0, `${id} slot ${idx} text`);
       assert.ok(Array.isArray(line.words) && line.words.length > 0, `${id} slot ${idx} words`);
@@ -303,6 +303,15 @@ test('Security & Privacy: strict offline CSP and zero outbound network calls in 
     assert.ok(!/\bXMLHttpRequest\b/.test(content), `${f} must not use XMLHttpRequest`);
     assert.ok(!/\bWebSocket\b/.test(content), `${f} must not use WebSocket`);
   });
+});
+
+test('BellData: wordMemory round-trip persists struggled words', () => {
+  const p = BellData.sanitizeProfile({
+    wordMemory: [{ word: 'Silver', trackId: 'fem', misses: 2, hits: 1, lastMissed: 1700000000000, lastCue: 'keep jaw loose' }]
+  });
+  assert.strictEqual(p.wordMemory.length, 1);
+  assert.strictEqual(p.wordMemory[0].word, 'silver');
+  assert.strictEqual(p.wordMemory[0].misses, 2);
 });
 
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);

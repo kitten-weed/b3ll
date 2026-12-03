@@ -39,31 +39,31 @@
     resonance_f2: {
       diagram: 'oral_space',
       caption: 'middle of tongue floats forward -> smaller room -> brighter vowel',
-      say: '[[resonance_f2|F2 resonance]] is literally just the size of the room inside your mouth — completely separate from musical [[pitch|pitch]].\n\nfloat a soft [[tongue_arch|tongue arch]] like a tiny *"eee"*. smaller room = brighter shimmer, zero throat squeeze. whisper "haw" then "hee" right now — hear that jump with zero pitch change? that\'s the whole trick.',
+      say: '[[resonance_f2|F2 resonance]] is literally just the size of the room inside your mouth, completely separate from musical [[pitch|pitch]].\n\nfloat a soft [[tongue_arch|tongue arch]] like a tiny *"eee"*. smaller room = brighter shimmer, zero throat squeeze. whisper "haw" then "hee" right now, hear that jump with zero pitch change? that\'s the whole trick.',
       face: ':3'
     },
     oral_space: {
       diagram: 'oral_space',
       caption: 'tongue forward = bright pocket · jaw & back open = warm dark room',
-      say: 'your [[oral_space|oral space]] is the little acoustic chamber between your tongue and the roof of your mouth — basically a built-in synth filter.\n\nnudge your tongue forward a few millimeters and the filter opens bright. drop into a lazy [[yawn_space|yawn space]] and the room widens out warm and dark.',
+      say: 'your [[oral_space|oral space]] is the little acoustic chamber between your tongue and the roof of your mouth, basically a built-in synth filter.\n\nnudge your tongue forward a few millimeters and the filter opens bright. drop into a lazy [[yawn_space|yawn space]] and the room widens out warm and dark.',
       face: '✦'
     },
     tongue_arch: {
       diagram: 'oral_space',
       caption: 'tip relaxed behind bottom teeth · middle floats softly up',
-      say: 'a [[tongue_arch|tongue arch]] isn\'t flexing hard — it\'s letting the middle of your tongue float up toward the roof of your mouth while the tip chills behind your bottom teeth.\n\nfair warning: it\'s gonna feel *weirder* and slightly deeper inside your head because of [[skull_conduction|skull conduction]]. your bones are lying to you.',
+      say: 'a [[tongue_arch|tongue arch]] isn\'t flexing hard, it\'s letting the middle of your tongue float up toward the roof of your mouth while the tip chills behind your bottom teeth.\n\nfair warning: it\'s gonna feel *weirder* and slightly deeper inside your head because of [[skull_conduction|skull conduction]]. your bones are lying to you.',
       face: ':3'
     },
     vocal_weight: {
       diagram: 'vocal_folds',
       caption: 'thin fold edges = light & clear · thick press = heavy buzz',
-      say: '[[vocal_weight|vocal weight]] is how thickly your [[vocal_folds|vocal folds]] meet each time they vibrate. too much [[breath|breath]] shove on a stressed word makes them buzz heavy.\n\nand hey — if your [[pitch|pitch]] *dips* while you lighten up, don\'t spiral! that\'s just your muscles rewiring. give it a week or two; weight moves the needle way faster than chasing high notes.',
+      say: '[[vocal_weight|vocal weight]] is how thickly your [[vocal_folds|vocal folds]] meet each time they vibrate. too much [[breath|breath]] shove on a stressed word makes them buzz heavy.\n\nand hey, if your [[pitch|pitch]] *dips* while you lighten up, don\'t spiral! that\'s just your muscles rewiring. give it a week or two; weight moves the needle way faster than chasing high notes.',
       face: 'o.o'
     },
     vocal_folds: {
       diagram: 'vocal_folds',
       caption: 'two tiny ribbons vibrating on easy airflow',
-      say: 'your [[vocal_folds|vocal folds]] are two tiny muscle ribbons inside your larynx. you can vibrate just their thin top edges (light, breezy) or press their full thickness together (rich, heavy).\n\nlearning to dial that thickness on purpose is half the art — way kinder to your throat than white-knuckling higher pitch.',
+      say: 'your [[vocal_folds|vocal folds]] are two tiny muscle ribbons inside your larynx. you can vibrate just their thin top edges (light, breezy) or press their full thickness together (rich, heavy).\n\nlearning to dial that thickness on purpose is half the art, way kinder to your throat than white-knuckling higher pitch.',
       face: '✦'
     },
     pitch: {
@@ -75,43 +75,43 @@
     pitch_floor: {
       diagram: 'pitch_track',
       caption: 'save one quiet pocket of air for the last two words',
-      say: 'your [[pitch_floor|pitch floor]] is the lowest note your voice settles onto at the end of a thought. it usually crashes when your [[breath|breath]] runs dry early and your folds go slack.\n\nsave one lazy pocket of air for the last two words — trace a level line in the air while saying them so you land where *you* meant to.',
+      say: 'your [[pitch_floor|pitch floor]] is the lowest note your voice settles onto at the end of a thought. it usually crashes when your [[breath|breath]] runs dry early and your folds go slack.\n\nsave one lazy pocket of air for the last two words, trace a level line in the air while saying them so you land where *you* meant to.',
       face: ':3'
     },
     dark_resonance: {
       diagram: 'dark_space',
       caption: 'first 10% of a silent yawn -> roomy back space',
-      say: 'darker [[dark_resonance|resonance]] comes from roomy [[yawn_space|yawn space]], never pushing down on your throat.\n\ncatch the very first 10% of a silent yawn — jaw heavy, back of your mouth wide — then let an *"oh"* fall right out of that open room.',
+      say: 'darker [[dark_resonance|resonance]] comes from roomy [[yawn_space|yawn space]], never pushing down on your throat.\n\ncatch the very first 10% of a silent yawn, jaw heavy, back of your mouth wide, then let an *"oh"* fall right out of that open room.',
       face: ':3'
     },
     yawn_space: {
       diagram: 'dark_space',
       caption: 'soft palate lifts + larynx floats gently down · zero force',
-      say: '[[yawn_space|yawn space]] is that cozy stretch right before an actual yawn hits. the back of your mouth opens wide and your larynx floats down on its own.\n\ndon\'t force a giant cartoon yawn — just the first tiny 10% sigh gives you instant warmth with zero tension.',
+      say: '[[yawn_space|yawn space]] is that cozy stretch right before an actual yawn hits. the back of your mouth opens wide and your larynx floats down on its own.\n\ndon\'t force a giant cartoon yawn, just the first tiny 10% sigh gives you instant warmth with zero tension.',
       face: ':3c'
     },
     breath: {
       diagram: 'pitch_track',
       caption: 'steady gentle ribbon of air · not a blast, not empty',
-      say: 'good [[breath|breath]] support is way gentler than choir teachers make it sound. imagine silently fogging up glasses on a cold window — warm, steady, zero shove.\n\nblasting extra air slams [[vocal_weight|vocal weight]] heavy; running empty makes your [[pitch_floor|pitch floor]] fall off a cliff.',
+      say: 'good [[breath|breath]] support is way gentler than choir teachers make it sound. imagine silently fogging up glasses on a cold window, warm, steady, zero shove.\n\nblasting extra air slams [[vocal_weight|vocal weight]] heavy; running empty makes your [[pitch_floor|pitch floor]] fall off a cliff.',
       face: ':3'
     },
     skull_conduction: {
       diagram: 'skull_lie',
       caption: 'bone conduction exaggerates bass inside your own ears',
-      say: '[[skull_conduction|skull conduction]] is the single biggest psyop in voice training. your cheekbones pipe bass straight into your inner ear — so weirdly, your voice can *feel deeper* inside your head right when it finally lands bright and clear in the room.\n\ntrust the monitor and room playback over whatever your skull is telling you at 2am.',
+      say: '[[skull_conduction|skull conduction]] is the single biggest psyop in voice training. your cheekbones pipe bass straight into your inner ear, so weirdly, your voice can *feel deeper* inside your head right when it finally lands bright and clear in the room.\n\ntrust the monitor and room playback over whatever your skull is telling you at 2am.',
       face: 'o.o'
     },
     sovt: {
       diagram: 'oral_space',
       caption: 'semi-occluded tract -> gentle back-pressure cushions the folds',
-      say: '[[sovt|SOVT]] (semi-occluded vocal tract) means narrowing the front of your mouth — like a soft *"vvv"*, *"zzz"*, hum, or lip trill.\n\nthat little bit of back-pressure acts like shock absorbers for your [[vocal_folds|vocal folds]], letting them vibrate cleanly on way less effort. greatest warm-up hack ever invented.',
+      say: '[[sovt|SOVT]] (semi-occluded vocal tract) means narrowing the front of your mouth, like a soft *"vvv"*, *"zzz"*, hum, or lip trill.\n\nthat little bit of back-pressure acts like shock absorbers for your [[vocal_folds|vocal folds]], letting them vibrate cleanly on way less effort. greatest warm-up hack ever invented.',
       face: ':3'
     },
     ring: {
       diagram: 'spectrum',
       caption: '2–4 kHz forward cluster -> carries without throat push',
-      say: '[[ring|ring]] is that crisp 2–4 kHz acoustic shimmer you feel buzzing right behind your top teeth.\n\nit\'s how you project across a loud cafe or sing over a band without slamming [[vocal_weight|vocal weight]]. bright focus, relaxed throat — never a nasal squeeze.',
+      say: '[[ring|ring]] is that crisp 2–4 kHz acoustic shimmer you feel buzzing right behind your top teeth.\n\nit\'s how you project across a loud cafe or sing over a band without slamming [[vocal_weight|vocal weight]]. bright focus, relaxed throat, never a nasal squeeze.',
       face: '♪'
     },
     messa: {
@@ -129,13 +129,13 @@
     vibrato: {
       diagram: 'pitch_track',
       caption: 'natural 5–7 Hz release · straight tone is never a flaw',
-      say: '[[vibrato|vibrato]] is a relaxed 5–7 Hz shimmer that shows up when [[breath|breath]] and laryngeal muscles are balanced — you release into it, you never shake your jaw to fake it.\n\nand if your tone stays straight and clear? totally fine. straight tone is a stylistic choice, never a flaw.',
+      say: '[[vibrato|vibrato]] is a relaxed 5–7 Hz shimmer that shows up when [[breath|breath]] and laryngeal muscles are balanced, you release into it, you never shake your jaw to fake it.\n\nand if your tone stays straight and clear? totally fine. straight tone is a stylistic choice, never a flaw.',
       face: '♪'
     },
     carryover: {
       diagram: 'path_stone',
       caption: 'from practice line -> real rooms & spontaneous speech',
-      say: '[[carryover|carryover]] is where a practice habit turns into *your* everyday voice — holding your pocket across punctuation, unscripted thoughts, and real conversations.\n\nfive relaxed minutes of real sentences beats an hour of staring at a pitch graph every single time.',
+      say: '[[carryover|carryover]] is where a practice habit turns into *your* everyday voice, holding your pocket across punctuation, unscripted thoughts, and real conversations.\n\nfive relaxed minutes of real sentences beats an hour of staring at a pitch graph every single time.',
       face: ':3c'
     },
 
@@ -143,7 +143,7 @@
     ledger: {
       diagram: 'ledger_card',
       caption: 'real takes only -> local, private, yours',
-      say: 'this is your local field manual: real takes only — date, tape, length, and honest acoustic numbers. no cloud, no account, no creepy analytics, no gender score.\n\n[[sample|samples]] wear a stamp in the room and never touch this book.',
+      say: 'this is your local field manual: real takes only, date, tape, length, and honest acoustic numbers. everything stays right here on your device, with no accounts or tracking.\n\n[[sample|samples]] wear a stamp in the room and never touch this book.',
       face: ':3'
     },
     take: {
@@ -161,7 +161,7 @@
     tape: {
       diagram: 'tape_reel',
       caption: 'picks the coaching cue -> never a verdict on you',
-      say: 'a tape just tells me which acoustic pocket you\'re exploring right now — feminization, masculinization, androgyny, or singer extension. it sets the coaching cue, never a verdict on your voice or who you are.',
+      say: 'a tape just tells me which acoustic pocket you\'re exploring right now, feminization, masculinization, androgyny, or singer extension. it sets the coaching cue, never a verdict on your voice or who you are.',
       face: '✦'
     },
     path: {
@@ -173,7 +173,7 @@
     xp: {
       diagram: 'path_stone',
       caption: 'tracks showing up -> never a voice grade',
-      say: 'XP just tracks that you showed up and put in a real take — it is *never* a grade on how your voice sounded. showing up gently opens the next stone on the [[path|path]].',
+      say: 'XP just tracks that you showed up and put in a real take, it is *never* a grade on how your voice sounded. showing up gently opens the next stone on the [[path|path]].',
       face: ':3'
     },
     rest_days: {
@@ -185,31 +185,31 @@
     streak: {
       diagram: 'calendar',
       caption: 'a gentle habit marker -> never a scoreboard',
-      say: 'the streak just marks the habit of checking in — never a voice rating. two banked [[rest_days|rest days]] guard it, and if life gets loud and it resets, we just start fresh.',
+      say: 'the streak just marks the habit of checking in, never a voice rating. two banked [[rest_days|rest days]] guard it, and if life gets loud and it resets, we just start fresh.',
       face: ':3'
     },
     drill: {
       diagram: 'drill_mark',
       caption: 'tap a flagged word -> one focused adjustment',
-      say: 'after a take, tap any flagged word on the ribbon and i\'ll hand you one concrete, single-variable adjustment for that exact sound. one thing at a time — never ten notes at once.',
+      say: 'after a take, tap any flagged word on the ribbon and i\'ll hand you one concrete, single-variable adjustment for that exact sound. one thing at a time, never ten notes at once.',
       face: ':3'
     },
     confidence: {
       diagram: 'confidence_meter',
       caption: 'clean voiced evidence -> mic clarity, not voice quality',
-      say: 'confidence just tells you how much clean voiced signal my mic pipeline caught. low confidence means background noise, distance, or a super short take — never a judgment on your voice.',
+      say: 'confidence just tells you how much clean voiced signal my mic pipeline caught. low confidence means background noise, distance, or a super short take, never a judgment on your voice.',
       face: ':3'
     },
     yin: {
       diagram: 'pitch_track',
       caption: 'repeat period -> F0, the note you actually landed on',
-      say: 'YIN is the pitch tracker under the hood. it measures the exact repeat period of your voiced signal and reports F0 in Hz — clean, honest math, no smoothing over the truth.',
+      say: 'YIN is the pitch tracker under the hood. it measures the exact repeat period of your voiced signal and reports F0 in Hz, clean, honest math, no smoothing over the truth.',
       face: '✦'
     },
     lpc: {
       diagram: 'spectrum',
       caption: 'smooth vocal-tract filter -> F1 & F2 resonance estimate',
-      say: 'LPC fits a smooth resonant filter to your take and reads the first two peaks. F2 tracks the front-to-back room in your mouth — a solid acoustic estimate, not a clinical lab scan.',
+      say: 'LPC fits a smooth resonant filter to your take and reads the first two peaks. F2 tracks the front-to-back room in your mouth, a solid acoustic estimate, not a clinical lab scan.',
       face: '✦'
     },
     cpps: {
@@ -233,19 +233,19 @@
     intonation: {
       diagram: 'pitch_track',
       caption: 'cents from target note -> human pocket, not autotune',
-      say: 'intonation is measured in cents from the reference note. i treat ±25 cents as a warm, settled center — humans aren\'t MIDI files, and a rigid 0-cent grid sounds robotic.',
+      say: 'intonation is measured in cents from the reference note. i treat ±25 cents as a warm, settled center, humans aren\'t MIDI files, and a rigid 0-cent grid sounds robotic.',
       face: '♪'
     },
     spectral_tilt: {
       diagram: 'spectrum',
       caption: 'low vs high energy -> second cue for vocal weight',
-      say: 'spectral tilt compares low-frequency warmth against upper-harmonic brightness. i pair it with energy cues to track [[vocal_weight|vocal weight]] — lighter or fuller fold contact, never a verdict.',
+      say: 'spectral tilt compares low-frequency warmth against upper-harmonic brightness. i pair it with energy cues to track [[vocal_weight|vocal weight]], lighter or fuller fold contact, never a verdict.',
       face: '✦'
     },
     audio_privacy: {
       diagram: 'privacy',
       caption: 'decoded in RAM -> zero disk audio, zero network',
-      say: 'your audio stays strictly in RAM for hear-back and gets zeroed out when you hide the window, hit **X**, erase data, or quit. no cloud, no disk recordings, no network calls — the page CSP literally locks `connect-src` to `none`.',
+      say: 'your audio stays strictly in RAM for hear-back and gets zeroed out when you hide the window, hit **X**, erase data, or quit. everything stays local in memory, and the page CSP locks `connect-src` to `none`.',
       face: ':3'
     },
 
@@ -259,19 +259,19 @@
     obj_crt: {
       diagram: 'skull_lie',
       caption: 'my face-screen doubles as your live spectrograph',
-      say: 'this old CRT is my face — and the spectrograph glowing in it shows what actually left your mouth, because [[skull_conduction|skull conduction]] loves running a bass-boost psyop on your ears.\n\nafter a take, i\'ll yank your wave right out of my screen so we can inspect it together.',
+      say: 'this old CRT is my face, and the spectrograph glowing in it shows what actually left your mouth, because [[skull_conduction|skull conduction]] loves running a bass-boost psyop on your ears.\n\nafter a take, i\'ll yank your wave right out of my screen so we can inspect it together.',
       face: 'o.o'
     },
     obj_cat: {
       diagram: 'cat_face',
       caption: 'tap any glowing term -> instant visual breakdown',
-      say: 'hey, watch the hat! i\'m **b3ll** — made out of computers, love, and good DSP, CRT glow, and affectionate spite so you never have to decode a vocal spectrogram alone at 2am.\n\ntap any glowing word whenever you want to see what a muscle is actually doing.',
+      say: 'hey, watch the hat! i\'m **b3ll**, made out of computers, love, and good DSP, CRT glow, and affectionate spite so you never have to decode a vocal spectrogram alone at 2am.\n\ntap any glowing word whenever you want to see what a muscle is actually doing.',
       face: '^ ^'
     },
     obj_cassette: {
       diagram: 'tape_reel',
       caption: 'click the tape -> swap your active coaching pocket',
-      say: 'that cassette holds your active coaching pocket! click it anytime to swap between **feminization**, **masculinization**, **androgyny**, and **singer extension** — i\'ll keep your favorite queued up next time.',
+      say: 'that cassette holds your active coaching pocket! click it anytime to swap between **feminization**, **masculinization**, **androgyny**, and **singer extension**, i\'ll keep your favorite queued up next time.',
       face: '♪'
     },
   };
@@ -478,22 +478,22 @@
 
   const DRILL_META = {
     fem: [
-      { text: 'haw — hee — soft vvv', words: ['haw', 'hee', 'vvv'], intro: 'step 1 of 3 · **warm-up**\nwhisper "haw → hee" to feel the room shrink, then float a tiny "vvv" around 205 hz. soft [[tongue_arch|tongue arch]], easy [[breath|breath]], zero throat grab.' },
+      { text: 'haw, hee, soft vvv', words: ['haw', 'hee', 'vvv'], intro: 'step 1 of 3 · **warm-up**\nwhisper "haw → hee" to feel the room shrink, then float a tiny "vvv" around 205 hz. soft [[tongue_arch|tongue arch]], easy [[breath|breath]], zero throat grab.' },
       { deck: true, intro: 'step 2 of 3 · **active deck line**\ncarry that exact front [[oral_space|oral space]] and light [[vocal_weight|vocal weight]] straight into the line on the card.' },
-      { tail: true, intro: 'step 3 of 3 · **lock-in**\nrepeat the last three words unhurriedly — save a sliver of air so your [[pitch_floor|pitch floor]] stays buoyant above 185 hz.' }
+      { tail: true, intro: 'step 3 of 3 · **lock-in**\nrepeat the last three words unhurriedly, save a sliver of air so your [[pitch_floor|pitch floor]] stays buoyant above 185 hz.' }
     ],
     masc: [
-      { text: 'haw — hee — soft vvv', words: ['haw', 'hee', 'vvv'], intro: 'step 1 of 3 · **warm-up**\ncatch the first 10% of [[yawn_space|yawn space]], glide "hee → haw", then drop a relaxed "vvv" near 120 hz. roomy, never pressed.' },
+      { text: 'haw, hee, soft vvv', words: ['haw', 'hee', 'vvv'], intro: 'step 1 of 3 · **warm-up**\ncatch the first 10% of [[yawn_space|yawn space]], glide "hee → haw", then drop a relaxed "vvv" near 120 hz. roomy, never pressed.' },
       { deck: true, intro: 'step 2 of 3 · **active deck line**\nlet the back of the mouth stay wide and let that [[dark_resonance|open room]] do the work for you.' },
-      { tail: true, intro: 'step 3 of 3 · **lock-in**\nrepeat the last three words and settle onto a warm, relaxed lower [[pitch_floor|pitch floor]] — zero vocal fry.' }
+      { tail: true, intro: 'step 3 of 3 · **lock-in**\nrepeat the last three words and settle onto a warm, relaxed lower [[pitch_floor|pitch floor]], zero vocal fry.' }
     ],
     nb: [
-      { text: 'haw — hay — hee — soft vvv', words: ['haw', 'hay', 'hee', 'vvv'], intro: 'step 1 of 3 · **warm-up**\nwalk the slider "haw — hay — hee" and park on a calm "vvv" near 165 hz — balanced [[oral_space|oral space]], neither bright nor heavy.' },
+      { text: 'haw, hay, hee, soft vvv', words: ['haw', 'hay', 'hee', 'vvv'], intro: 'step 1 of 3 · **warm-up**\nwalk the slider "haw, hay, hee" and park on a calm "vvv" near 165 hz, balanced [[oral_space|oral space]], neither bright nor heavy.' },
       { deck: true, intro: 'step 2 of 3 · **active deck line**\nhold steady, supple [[vocal_weight|vocal weight]] across the whole line and let the cadence land centered.' },
       { tail: true, intro: 'step 3 of 3 · **lock-in**\nrepeat the final three words and land cleanly in the middle pocket (148–185 hz).' }
     ],
     singer: [
-      { text: 'nee — nay — nah — noh — noo', words: ['nee', 'nay', 'nah', 'noh', 'noo'], intervals: [0, 2, 4, 5, 7, 5, 4, 2, 0], intro: 'step 1 of 3 · **SOVT warm-up**\nlip-trill or soft "vvv" through the 5-note glide on your root. tap **♪ ref** if you want the notes — always your call, never automatic.' },
+      { text: 'nee, nay, nah, noh, noo', words: ['nee', 'nay', 'nah', 'noh', 'noo'], intervals: [0, 2, 4, 5, 7, 5, 4, 2, 0], intro: 'step 1 of 3 · **SOVT warm-up**\nlip-trill or soft "vvv" through the 5-note glide on your root. tap **♪ ref** if you want the notes, always your call, never automatic.' },
       { deck: true, intro: 'step 2 of 3 · **active vocalize**\nsing the deck line on the card with easy [[breath|breath]] and clear [[ring|ring]]; **♪ ref** is right here if you want a pitch check.' },
       { text: 'ah', words: ['ah'], intervals: [7], intro: 'step 3 of 3 · **ring & release**\nsustain "ah" for four calm seconds, then let a natural [[vibrato|vibrato]] bloom if it wants to. zero push.' }
     ]
@@ -511,7 +511,7 @@
       const line = studioDeckLine(app.trackId);
       const tail = scriptWordTexts(line).slice(-3);
       const words = tail.concat(tail);
-      return makeDrillScript(tail.join(' ') + ' — ' + tail.join(' '), words, 'DRILL', line.intervals ? line.intervals.slice(-3).concat(line.intervals.slice(-3)) : undefined);
+      return makeDrillScript(tail.join(' ') + ', ' + tail.join(' '), words, 'DRILL', line.intervals ? line.intervals.slice(-3).concat(line.intervals.slice(-3)) : undefined);
     }
     return makeDrillScript(step.text, step.words, 'DRILL', step.intervals);
   }
@@ -564,11 +564,11 @@
   function cycleDeck() {
     if (app.phase === 'recording' || app.phase === 'casting' || app.phase === 'pulling') return;
     if (app.pathLessonIndex >= 0) {
-      speak('that card is locked to this path stone for a second — finish the take or hop back to the path to flip the deck.', [], { face: ':3' });
+      speak('that card is locked to this path stone for a second, finish the take or hop back to the path to flip the deck.', [], { face: ':3' });
       return;
     }
     if (app.drillActive) {
-      speak('we\'re mid-drill on this line — wrap the drill or step back to the path before shuffling the deck.', [], { face: ':3' });
+      speak('we\'re mid-drill on this line, wrap the drill or step back to the path before shuffling the deck.', [], { face: ':3' });
       return;
     }
     const current = deckSlotFor(app.trackId);
@@ -7224,7 +7224,7 @@
       micSelect.disabled = allInputs.length === 0;
 
       if (allInputs.length === 0) setMicStatus('No microphone is connected.');
-      else if (!hasLabels) setMicStatus('Input names stay hidden until mic permission is granted — hit Scan inputs or record once to pick a specific mic.');
+      else if (!hasLabels) setMicStatus('Input names stay hidden until mic permission is granted, hit Scan inputs or record once to pick a specific mic.');
       else if (AudioEngine.lastError) setMicStatus(AudioEngine.lastReason || 'The last take could not use that microphone.');
       else setMicStatus(namedInputs.length > 1
         ? `${namedInputs.length} audio inputs ready. Pick any mic or interface above.`
@@ -7691,7 +7691,7 @@
     if (event.completed) line += ' · stone cleared';
     if (event.streakChanged) line += ` · ${event.streak}-day streak`;
     if (event.restUsed) line += ' · banked rest day kept your streak warm';
-    if (event.overSoftCap) line += `\n${event.minutes} min today — honestly plenty. go drink some water; rest is where muscle memory actually wires in.`;
+    if (event.overSoftCap) line += `\n${event.minutes} min today, honestly plenty. go drink some water; rest is where muscle memory actually wires in.`;
     if (event.completed && event.nextIndex === null) line += '\n\n**all nineteen stones cleared.** every lesson stays open whenever you want a tune-up.';
     return line;
   }
@@ -7740,12 +7740,79 @@
     return true;
   }
 
+
+  /* Persistent per-word struggle memory (zero extra UI chrome) */
+  const WordMemory = {
+    list() {
+      if (!app.profile) return [];
+      if (!Array.isArray(app.profile.wordMemory)) app.profile.wordMemory = [];
+      return app.profile.wordMemory;
+    },
+    cleanWord(raw) {
+      return String(raw || '').toLowerCase().replace(/[^a-z'-]/g, '').trim();
+    },
+    recordTake(wordResults, phrase, trackId) {
+      if (!Array.isArray(wordResults) || !wordResults.length) return { struggled: [], cleared: [] };
+      const mem = this.list();
+      const now = Date.now();
+      const struggled = [];
+      const cleared = [];
+      wordResults.forEach((wd) => {
+        const w = this.cleanWord(wd && wd.word);
+        if (!w || w.length < 3) return;
+        let entry = mem.find((m) => m.word === w && m.trackId === trackId);
+        if (wd.flat) {
+          if (!entry) {
+            entry = { word: w, trackId, misses: 0, hits: 0, lastMissed: now, lastCue: '', phrase: String(phrase || '').slice(0, 140) };
+            mem.push(entry);
+          }
+          entry.misses += 1;
+          entry.lastMissed = now;
+          if (wd.cue) entry.lastCue = String(wd.cue).slice(0, 140);
+          struggled.push(w);
+        } else if (entry && entry.misses > entry.hits) {
+          entry.hits += 1;
+          if (entry.hits >= entry.misses) cleared.push(w);
+        }
+      });
+      if (mem.length > 50) app.profile.wordMemory = mem.slice(-50);
+      return { struggled, cleared };
+    },
+    recordSomatic(phrase, trackId) {
+      const words = String(phrase || '').split(/\s+/).map((w) => this.cleanWord(w)).filter((w) => w.length >= 4);
+      if (!words.length) return;
+      const focus = words[Math.min(1, words.length - 1)];
+      const mem = this.list();
+      let entry = mem.find((m) => m.word === focus && m.trackId === trackId);
+      if (!entry) {
+        entry = { word: focus, trackId, misses: 0, hits: 0, lastMissed: Date.now(), lastCue: 'felt a bit tight last time', phrase: String(phrase || '').slice(0, 140) };
+        mem.push(entry);
+      }
+      entry.misses += 1;
+      entry.lastMissed = Date.now();
+      if (mem.length > 50) app.profile.wordMemory = mem.slice(-50);
+      ProfileStore.save(app.profile);
+    },
+    topStruggled(trackId) {
+      const mem = this.list().filter((m) => m.trackId === trackId && m.misses > m.hits);
+      if (!mem.length) return null;
+      mem.sort((a, b) => (b.misses - b.hits) - (a.misses - a.hits) || b.lastMissed - a.lastMissed);
+      return mem[0];
+    },
+    whisperFor(trackId) {
+      const top = this.topStruggled(trackId);
+      if (!top) return '';
+      return `\n\nby the way, "${top.word}" gave you a little trouble last time, so keep your jaw easy if a similar sound comes up.`;
+    }
+  };
+
   function startPathLesson(index) {
-    if (!Curriculum || !app.path) return;
+    if (!Curriculum || !app.path || app.mode !== 'studio') return;
+    app.introActive = false;
     const safe = Math.max(0, Math.min(Curriculum.TOTAL_LESSONS - 1, Math.round(Number(index) || 0)));
     if (!Curriculum.isUnlocked(app.path, safe)) {
       AudioEngine.playClick(320);
-      speak('that stone is still sleeping — clear the glowing one first. we\'re building real muscle memory, not speedrunning.', [], { face: ':3c' });
+      speak('that stone is still locked. finish the glowing one first so each step builds on the last.', [], { face: ':3c' });
       return;
     }
     if (app.phase === 'recording') finishTakeAndSpellcast();
@@ -7781,7 +7848,10 @@
         { label: '● open it', primary: true, onClick: () => startPathLesson(safe) }
       ], { face: ':3' }); } }
     ];
-    speak(`**${lesson.title}** · ${entry.unit.title} · stone ${safe + 1}/${Curriculum.TOTAL_LESSONS}\n${goalText}\n\n${cueText}\n\n**${tr.short}** tape is slotted. one honest take clears this stone.`, actions, { face: ':3c', glyph: '✦' });
+    const nextEntry = (safe + 1 < Curriculum.TOTAL_LESSONS) ? Curriculum.lessonEntryAt(safe + 1) : null;
+    const nextPrepNote = nextEntry ? ` this also sets you up for **${nextEntry.lesson.title}** next.` : '';
+    const memNote = WordMemory.whisperFor(app.trackId);
+    speak(`**${lesson.title}** · ${entry.unit.title} · stone ${safe + 1}/${Curriculum.TOTAL_LESSONS}\n${goalText}\n\n${cueText}${nextPrepNote}${memNote}\n\n**${tr.short}** tape is slotted. one honest take clears this stone.`, actions, { face: ':3c', glyph: '✦' });
   }
 
   // A body check is not a score. It gives the next smallest useful action and
@@ -7794,20 +7864,20 @@
       else startFullDrill(app.drillStep);
     };
     if (feel === 'unsure') {
-      speak('unsure is a totally real answer — proprioception takes time to build. take one quiet [[breath|breath]], hum the laziest note you own, and let that be your baseline.', [
+      speak('being unsure is completely normal, noticing how your throat feels takes practice. take one quiet [[breath|breath]], hum the laziest note you own, and let that be your baseline.', [
         { label: '● take it gently', primary: true, onClick: () => triggerTake(false) },
         { label: '← back to lesson', onClick: back }
       ], { face: ':3', glyph: '○' });
       return;
     }
     if (feel === 'easy') {
-      speak('easy is literally the whole goal. keep that soft jaw and unhurried [[breath|breath]] — nothing has to get louder or bigger.', [
+      speak('easy is the whole goal. keep your jaw loose and your [[breath|breath]] calm, you don\'t need extra volume.', [
         { label: '● take the stone', primary: true, onClick: () => triggerTake(false) },
         { label: '← back to lesson', onClick: back }
       ], { face: '^ ^', glyph: '✦' });
       return;
     }
-    speak('tight is useful telemetry, never a failure. drop your shoulders, let one silent sigh out, and try a tiny hum before you hit record.\n\nwe can take the line half as loud — [[vocal_weight|weight]] is allowed to stay whisper-light.', [
+    speak('tightness is good feedback to catch early. drop your shoulders, let one silent sigh out, and try a tiny hum before you hit record.\n\nwe can take the line half as loud, [[vocal_weight|weight]] is allowed to stay whisper-light.', [
       { label: '● try a quiet take', primary: true, onClick: () => triggerTake(false) },
       { label: '← back to lesson', onClick: back }
     ], { face: ':3', glyph: '○' });
@@ -7815,8 +7885,26 @@
 
   function handlePathNode(index) {
     if (!Curriculum || !app.path) return;
+    if (app.mode !== 'studio') return;
     if (app.introActive) {
-      speak('the path opens when the tour is done. the glowing node will still be here.', [], { face: ':3' });
+      const savedIntro = app.lastSpeakState;
+      const resumeIntro = () => {
+        if (savedIntro) {
+          speak(savedIntro.rawText, savedIntro.actions, savedIntro.opts);
+        } else {
+          app.introActive = false;
+          app.introStep = 0;
+        }
+      };
+      const jumpToStone = () => {
+        app.introActive = false;
+        app.introStep = 0;
+        handlePathNode(index);
+      };
+      speak('the path stones open as soon as we wrap up this quick intro. want to finish the intro or jump straight into the path?', [
+        { label: '← back to intro', primary: true, onClick: resumeIntro },
+        { label: 'open path now', onClick: jumpToStone }
+      ], { face: ':3', skipHistory: true });
       return;
     }
     const state = Curriculum.allStates(app.path).find((entry) => entry.index === Number(index));
@@ -7825,10 +7913,34 @@
     paintPathPanel();
     if (state.state === 'locked') {
       AudioEngine.playClick(320);
-      speak('that stone is still locked — clear the glowing one next and it\'ll open right up.', [], { face: ':3c' });
+      speak('that stone is still locked. finish the glowing one first and it\'ll open right up.', [], { face: ':3c' });
       return;
     }
     startPathLesson(state.index);
+  }
+
+  const btnToggleSpeech = byId('btnToggleSpeech');
+  function setSpeechCollapsed(collapsed) {
+    if (!speechBubble) return;
+    speechBubble.classList.toggle('collapsed', !!collapsed);
+    if (btnToggleSpeech) {
+      btnToggleSpeech.textContent = collapsed ? '▴' : '▾';
+      btnToggleSpeech.setAttribute('aria-label', collapsed ? 'Show chat box' : 'Hide chat box');
+      btnToggleSpeech.title = collapsed ? 'Show chat' : 'Hide chat';
+    }
+  }
+  if (btnToggleSpeech) {
+    btnToggleSpeech.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setSpeechCollapsed(!speechBubble.classList.contains('collapsed'));
+    });
+  }
+  if (speechBubble) {
+    speechBubble.addEventListener('click', (e) => {
+      if (speechBubble.classList.contains('collapsed') && e.target !== btnToggleSpeech) {
+        setSpeechCollapsed(false);
+      }
+    });
   }
 
   function speak(rawText, actions = [], opts = {}) {
@@ -8171,7 +8283,7 @@
       const acts = [];
       if (isEmbeddedIframe()) acts.push({ label: '↗ open in full tab (unlocks mic)', primary: true, onClick: openInTopTab });
       acts.push({ label: 'continue anyway >>', primary: !acts.length, onClick: () => showIntroLine(resumeStep) });
-      speak('this browser context cannot reach a microphone — embedded iframes often block mic access until opened in their own tab.', acts, { face: ':3c', glyph: '!' });
+      speak('this browser context cannot reach a microphone, embedded iframes often block mic access until opened in their own tab.', acts, { face: ':3c', glyph: '!' });
       return;
     }
     try {
@@ -8198,7 +8310,7 @@
         }
       });
       acts.push({ label: 'skip for now >>', onClick: () => showIntroLine(resumeStep) });
-      speak((fail.message || 'the microphone did not open.').toLowerCase() + (isEmbeddedIframe() ? '\n\nitch.io embeds run inside a cross-origin iframe that blocks browser microphone access — tap "open in full tab" above to run directly on https with your mic unlocked.' : '\n\nallow the mic in your browser/system settings, then reload so i can detect it.'), acts, { face: ':3c', glyph: '!' });
+      speak((fail.message || 'the microphone did not open.').toLowerCase() + (isEmbeddedIframe() ? '\n\nitch.io embeds run inside a cross-origin iframe that blocks browser microphone access, tap "open in full tab" above to run directly on https with your mic unlocked.' : '\n\nallow the mic in your browser/system settings, then reload so i can detect it.'), acts, { face: ':3c', glyph: '!' });
     }
   }
 
@@ -8206,7 +8318,7 @@
     app.introStep = step;
 
     if (step === 1) {
-      speak('Hey! I\'m **b3ll** — welcome to the parlor :3', [
+      speak('Hey! I\'m **b3ll**, welcome to the parlor :3', [
         { label: 'next >>', primary: true, onClick: () => showIntroLine(2) }
       ], { face: ':3', glyph: '✦', focusAction: true });
       return;
@@ -8221,7 +8333,7 @@
 
     if (step === 3) {
       AudioEngine.playClick(540);
-      speak('Pick the tape you want to start on — you can swap anytime.\n\n{{whisper|( and before you ask... )}} everything here runs 100% offline. zero cloud, zero accounts, zero audio saved to disk.', [
+      speak('Pick the tape you want to start on, you can swap anytime.\n\n{{whisper|( and before you ask... )}} everything here runs 100% offline. zero cloud, zero accounts, zero audio saved to disk.', [
         { label: 'feminization', profile: 'fem', onClick: () => chooseProfile('fem') },
         { label: 'masculinization', profile: 'masc', onClick: () => chooseProfile('masc') },
         { label: 'androgyny', profile: 'nb', onClick: () => chooseProfile('nb') },
@@ -8231,7 +8343,7 @@
     }
 
     if (step === 4) {
-      speak('i\'m fiercely protective about data privacy, especially for people like us. your voice belongs to *you*, not a server.\n\nbefore we start, let\'s wake up your microphone so your browser actually detects it — i\'ll reload once cleanly after you allow it so your inputs show up.', [
+      speak('i\'m fiercely protective about data privacy, especially for people like us. your voice belongs to *you*, not a server.\n\nbefore we start, let\'s wake up your microphone so your browser actually detects it, i\'ll reload once cleanly after you allow it so your inputs show up.', [
         { label: '● allow & detect mic', primary: true, onClick: () => primeMicAndReload(5) },
         { label: 'skip for now >>', onClick: () => showIntroLine(5) }
       ], { face: ':3', glyph: '♥', mood: 'blush', moodTime: 4.2, focusAction: true });
@@ -8239,7 +8351,7 @@
     }
 
     if (step === 5) {
-      speak('One quiet safety hatch: tap **X** anywhere and the whole parlor vanishes behind an ordinary offline notes page — stops the mic, purges RAM audio, pauses the room.', [
+      speak('One quiet safety hatch: tap **X** anywhere and the whole parlor vanishes behind an ordinary offline notes page, stops the mic, purges RAM audio, pauses the room.', [
         { label: 'next >>', primary: true, onClick: () => showIntroLine(6) }
       ], { face: ':3c', glyph: '!', focusAction: true });
       return;
@@ -8253,14 +8365,14 @@
     }
 
     if (step === 7) {
-      speak('Hopefully you never need it — but it\'s wired in just in case.', [
+      speak('Hopefully you never need it, but it\'s wired in just in case.', [
         { label: 'next >>', primary: true, onClick: () => showIntroLine(8) }
       ], { face: ':3c', glyph: '✦', focusAction: true });
       return;
     }
 
     if (step === 8) {
-      speak('No mystery jargon in this room.\n\nTap any glowing term — like [[resonance_f2|F2]] or [[vocal_folds|vocal folds]] — and I\'ll sketch what your anatomy is doing right here. Poke as many as you like; the lesson waits.', [
+      speak('No mystery jargon in this room.\n\nTap any glowing term, like [[resonance_f2|F2]] or [[vocal_folds|vocal folds]], and I\'ll sketch what your anatomy is doing right here. Poke as many as you like; the lesson waits.', [
         { label: 'got it >>', primary: true, onClick: () => showIntroFinal() }
       ], { face: '^ ^', glyph: '✦', focusAction: true });
       return;
@@ -8282,7 +8394,7 @@
 
   function showIntroFinal() {
     app.introStep = 11;
-    speak('The parlor\'s yours now.\n\nTap a stone on the path, slot a tape, or hit the red **TAKE** key whenever you\'re ready. We work one variable at a time.\n\nZero gender grades, zero weird scores — just honest ears and a clean ledger of your own craft.', [
+    speak('The parlor\'s yours now.\n\nTap a stone on the path, slot a tape, or hit the red **TAKE** key whenever you\'re ready. We work one variable at a time.\n\nZero gender grades, zero weird scores, just honest ears and a clean ledger of your own craft.', [
       { label: 'make yourself at home ✦', primary: true, onClick: finishIntro }
     ], { face: ':3', glyph: '✦', focusAction: true });
   }
@@ -8463,7 +8575,7 @@
     if (reason === 'iframe_blocked' || isEmbeddedIframe()) {
       line = 'itch.io\'s embedded iframe is blocking browser microphone permissions (' + (result && result.message ? result.message.toLowerCase() : 'permissions policy') + '). open b3ll in a full browser tab to unlock your mic!';
     } else if (reason === 'denied') {
-      line = `${osLabel} or your browser is holding the microphone door shut — i won\'t fake numbers until it\'s open.`;
+      line = `${osLabel} or your browser is holding the microphone door shut, i won\'t fake numbers until it\'s open.`;
     } else if (reason === 'missing') {
       line = 'i don\'t see a microphone plugged in right now.';
     } else if (reason === 'busy') {
@@ -8481,7 +8593,7 @@
       actions.push({
         label: 'how to allow the mic',
         primary: true,
-        onClick: () => speak('this browser keeps microphone permission in its own site controls — click the padlock in the address bar, allow microphone, then reload.', [], { face: ':3c' })
+        onClick: () => speak('this browser keeps microphone permission in its own site controls, click the padlock in the address bar, allow microphone, then reload.', [], { face: ':3c' })
       });
     }
     actions.push({
@@ -8569,7 +8681,7 @@
     const guide = document.getElementById('practiceGuide');
     if (guide) {
       const guideText = app.takeNode && app.takeNode.trace
-        ? ({ flat: '—— level target ——', floor: '—— hold the floor ——', weight: '◇ thin → full → thin ◇', arc: '⌒ pitch arc ⌒', lift: '↗ lift and stop', interval_steps: '▁▂▃▄▅ steps', messa_diamond: '◇ swell · release ◇', vibrato_wave: '∿ straight → bloom ∿' }[app.takeNode.trace] || '—— target ——')
+        ? ({ flat: ', ,  level target , , ', floor: ', ,  hold the floor , , ', weight: '◇ thin → full → thin ◇', arc: '⌒ pitch arc ⌒', lift: '↗ lift and stop', interval_steps: '▁▂▃▄▅ steps', messa_diamond: '◇ swell · release ◇', vibrato_wave: '∿ straight → bloom ∿' }[app.takeNode.trace] || ', ,  target , , ')
         : '';
       guide.textContent = guideText;
       guide.hidden = !guideText;
@@ -8759,6 +8871,7 @@
         app.profile.singRootMidi = Math.max(24, Math.min(96, Math.round(69 + 12 * Math.log2(Number(measuredF0) / 440))));
         app.lastRootCalibrated = app.profile.singRootMidi;
       }
+      app.lastWordMemoryEvent = WordMemory.recordTake(app.wordResults, app.currentScript ? app.currentScript.text : '', app.trackId);
       app.lastPathEvent = app.takeMode === 'path' ? recordPathTake(acoustics) : null;
       if (app.takeMode === 'path') app.pathLessonIndex = -1;
       ProfileStore.save(app.profile);
@@ -8791,7 +8904,7 @@
       waveRibbon.visible = true;
       AudioEngine.playPullOut();
       speak(isDemo
-        ? 'and here\'s the sample wave - made up, clearly labelled, and not saved.'
+        ? 'and here\'s the sample wave - just a demo wave, nothing saved to your log.'
         : 'ooh, caught a spot - yanking your wave right out of the monitor!!',
       [], { face: isDemo ? ':3' : '>_<', glyph: '✦' });
 
@@ -8832,7 +8945,7 @@
     app.takes = app.profile.takes;
     renderLedger();
     announce('Check-in saved: ' + feel + '. This never changes XP or your streak.');
-    speak('logged that feel: **' + feel + '**. pure telemetry for your next take, never a score.' + (feel === 'tight' ? '\n\nshake out your jaw, sigh once, and take the next pass half as loud — [[vocal_weight|weight]] is allowed to float.' : ''), [
+    speak('logged that feel: **' + feel + '**. noted for your next take.' + (feel === 'tight' ? '\n\nshake out your jaw, sigh once, and take the next pass half as loud, [[vocal_weight|weight]] is allowed to float.' : ''), [
       { label: '● another take', primary: true, onClick: () => triggerTake(false) }
     ], { face: ':3', glyph: '✦' });
   }
@@ -9059,26 +9172,26 @@
       if (app.takeIsDemo) return '';
       const bits = [];
       if (mechanic === 'skull') {
-        bits.push('hit **▶ skull** then **▶ room** below — hear how much fake bass your bones were adding.');
+        bits.push('hit **▶ skull** then **▶ room** below, hear how much fake bass your bones were adding.');
       } else if (mechanic === 'floor' && Number.isFinite(Number(ac.f0P5))) {
         bits.push(`your 5th-percentile [[pitch_floor|pitch floor]] landed at **${Math.round(ac.f0P5)} hz**.`);
       } else if (mechanic === 'ring' && Number.isFinite(Number(ac.sprDb))) {
         bits.push(`2–4 kHz [[spr|SPR ring]] measured **${ac.sprDb} dB** (${ac.weightLabel || 'balanced'} weight).`);
       } else if (mechanic === 'messa' && Number.isFinite(Number(ac.messaSym))) {
-        bits.push(`[[messa|messa]] swell symmetry read **${Math.round(ac.messaSym * 100)}%** — ${ac.messaSym >= 0.7 ? 'super smooth taper' : 'notice where the swell jumped'}.`);
+        bits.push(`[[messa|messa]] swell symmetry read **${Math.round(ac.messaSym * 100)}%**, ${ac.messaSym >= 0.7 ? 'super smooth taper' : 'notice where the swell jumped'}.`);
       } else if (mechanic === 'vibrato' && Number.isFinite(Number(ac.vibRateHz)) && ac.vibRateHz > 0) {
         bits.push(`[[vibrato|vibrato]] bloomed around **${ac.vibRateHz} hz** (±${Math.round(ac.vibExtCents || 0)}¢).`);
       } else if (mechanic === 'bridge' && Number.isFinite(Number(ac.glideBreaks))) {
-        bits.push(ac.glideBreaks === 0 ? 'clean [[passaggio|bridge]] — zero register breaks caught.' : `caught **${ac.glideBreaks}** register bump${ac.glideBreaks === 1 ? '' : 's'} — try narrowing the vowel slightly on the climb.`);
+        bits.push(ac.glideBreaks === 0 ? 'clean [[passaggio|bridge]], zero register breaks caught.' : `caught **${ac.glideBreaks}** register bump${ac.glideBreaks === 1 ? '' : 's'}, try narrowing the vowel slightly on the climb.`);
       } else if (mechanic === 'sovt' && Number.isFinite(Number(ac.hnr))) {
-        bits.push(`smooth [[sovt|SOVT]] back-pressure — harmonic clarity [[hnr|HNR]] hit **${ac.hnr} dB**.`);
+        bits.push(`smooth [[sovt|SOVT]] back-pressure, harmonic clarity [[hnr|HNR]] hit **${ac.hnr} dB**.`);
       } else if (mechanic === 'onset') {
         bits.push(`onset landed with **${ac.weightLabel || 'balanced'}** [[vocal_weight|weight]]` + (Number.isFinite(Number(ac.jitter)) ? ` (jitter ${ac.jitter}%)` : '') + '.');
       } else if (mechanic === 'lift' && Number.isFinite(Number(ac.f0P5)) && Number.isFinite(Number(ac.f0P95)) && ac.f0P95 > ac.f0P5) {
         const spanSt = Math.round(12 * Math.log2(ac.f0P95 / ac.f0P5) * 10) / 10;
         bits.push(`question [[pitch|pitch]] curve spanned **${Math.round(ac.f0P5)}–${Math.round(ac.f0P95)} hz** (${spanSt} semitones).`);
       } else if (mechanic === 'paragraph' && Number.isFinite(Number(ac.f0P5))) {
-        bits.push(`held [[carryover|carryover]] across both sentences — floor settled at **${Math.round(ac.f0P5)} hz**.`);
+        bits.push(`held [[carryover|carryover]] across both sentences, floor settled at **${Math.round(ac.f0P5)} hz**.`);
       } else if (mechanic === 'performance') {
         bits.push(`projected with **${ac.weightLabel || 'balanced'}** weight` + (Number.isFinite(Number(ac.sprDb)) ? ` and **${ac.sprDb} dB** [[spr|ring]]` : '') + '.');
       } else if (mechanic === 'graduation') {
@@ -9094,20 +9207,20 @@
       const sliceStats = Number.isFinite(Number(ac.f0))
         ? `median **${Math.round(ac.f0)} hz** · [[resonance_f2|F2]] **${Math.round(ac.f2 || 0)} hz**` + (ac.weightLabel ? ` · **${ac.weightLabel}** weight` : '')
         : '';
-      speak('sliced your unscripted take into four 3-second windows on the ribbon — tap **0–3s** through **9–12s** to hear how your voice settled over time.' + (sliceStats ? '\n' + sliceStats : '') + '\n\nno fake word-level nitpicks on free speech — just honest time-slice playback.', nextPath.concat(somaticActions()), { face: ':3', glyph: '▦' });
+      speak('sliced your unscripted take into four 3-second windows on the ribbon, tap **0–3s** through **9–12s** to hear how your voice settled over time.' + (sliceStats ? '\n' + sliceStats : '') + '\n\nno fake word-level nitpicks on free speech, just honest time-slice playback.', nextPath.concat(somaticActions()), { face: ':3', glyph: '▦' });
     } else if (firstFlat >= 0) {
       selectWord(firstFlat, false);
     } else if (app.takeIsDemo) {
-      speak('sample run came back clean — nothing written to the [[ledger|ledger]], since that book only keeps real takes.', [], { face: ':3', glyph: '○' });
+      speak('sample run came back clean, nothing written to the [[ledger|ledger]], since that book only keeps real takes.', [], { face: ':3', glyph: '○' });
     } else {
       const note = pathNote();
       const sing = app.trackId === 'singer' && ac.centsMed !== null && ac.centsMed !== undefined
         ? '\n[[intonation|intonation]] ' + (ac.centsMed >= 0 ? '+' : '') + ac.centsMed + '¢ against your reference.'
         : '';
       const root = app.lastRootCalibrated && Curriculum
-        ? '\ncomfort root anchored at **' + Curriculum.noteName(app.lastRootCalibrated) + '** — every SING node transposes from here.'
+        ? '\ncomfort root anchored at **' + Curriculum.noteName(app.lastRootCalibrated) + '**, every SING node transposes from here.'
         : '';
-      speak('every word sat right in the pocket on that pass. no invented flaws — tap any word below to hear how good it sounded in the room.' + mechanicInsight + sing + root + (note ? '\n\n' + note : ''), nextPath.concat(drillNext, singRootAction(), somaticActions()), { face: '^ ^' });
+      speak('every word landed cleanly on that pass. tap any word below to hear it back in the room.' + mechanicInsight + sing + root + (note ? '\n\n' + note : ''), nextPath.concat(drillNext, singRootAction(), somaticActions()), { face: '^ ^' });
     }
     reportNativeState();
   }
@@ -9123,7 +9236,7 @@
         ...(hasTakeAudio() && AudioVault.hasPrior() ? [{ label: '▶ prev take', onClick: playVaultPrior }] : []),
         ...somaticActions()
       ];
-      speak(`slice ${idx + 1} of 4 · ${wd.f0} hz · ${wd.f2} hz\nthis is a measured segment, not a word flaw. tap the next slice to compare the shape.`, actions, { face: ':3', glyph: '▦' });
+      speak(`slice ${idx + 1} of 4 · ${wd.f0} hz · ${wd.f2} hz\nthis is a 3-second slice of your take. tap the next slice to compare the shape.`, actions, { face: ':3', glyph: '▦' });
       return;
     }
 
@@ -9170,7 +9283,9 @@
       app.reactEmote = 'happy';
       app.reactTimer = 1.1;
       spawnBellBurst(['✦', '♪'], '#94e2d5', 4);
-      speak(`${prefix}**"${wd.word}"** landed right in the sweet spot (${wd.f0} hz)!\nremember how effortless your [[oral_space|oral space]] felt on that word.`, actions, { face: ':3c' });
+      const clearedList = (app.lastWordMemoryEvent && app.lastWordMemoryEvent.cleared) || [];
+      const clearedBit = clearedList.includes(WordMemory.cleanWord(wd.word)) ? ` you smoothed out "${wd.word}" cleanly after it fought you earlier.` : '';
+      speak(`${prefix}**"${wd.word}"** landed right in the sweet spot (${wd.f0} hz)!${clearedBit}\nremember how effortless your [[oral_space|oral space]] felt on that word.`, actions, { face: ':3c' });
     }
   }
 
@@ -9186,7 +9301,7 @@
     app.reactTimer = 2.0;
     spawnBellBurst(['★', '✦', '♪', '♥'], '#f9e2af', 6);
     const note = pathNote();
-    speak(`full drill in the books!! ✨ that\'s **${app.takes.filter(t => !t.demo).length} real takes** filed in your [[ledger|field manual]].\n\nfive focused minutes like that rewires real muscle memory — want another pass or a tea break?` + (note ? '\n\n' + note : ''), [
+    speak(`full drill in the books!! ✨ that\'s **${app.takes.filter(t => !t.demo).length} real takes** filed in your [[ledger|field manual]].\n\nfive focused minutes like that rewires real muscle memory, want another pass or a tea break?` + (note ? '\n\n' + note : ''), [
       { label: '✦ check field manual', primary: true, onClick: bellReadFieldManual },
       { label: 'another quick take', onClick: () => triggerTake(false) }
     ], { face: '^ ^', glyph: '★' });
@@ -10080,6 +10195,8 @@
           drillStep: app.drillStep,
           overlay: app.overlay,
           takes: app.takes.length,
+          wordMemoryCount: app.profile && Array.isArray(app.profile.wordMemory) ? app.profile.wordMemory.length : 0,
+          speechCollapsed: speechBubble ? speechBubble.classList.contains('collapsed') : false,
           realTakes: app.takes.filter(t => !t.demo).length,
           trackId: app.trackId,
           reduceMotion: app.reduceMotion,

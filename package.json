@@ -1,8 +1,8 @@
 {
   "name": "bell-vocal-parlor",
-  "version": "1.2.0",
+  "version": "1.2.4",
   "description": "A dim, handmade offline vocal practice parlor with real-time pitch, resonance, and vocal weight analysis.",
-  "author": "Rose Tudor",
+  "author": "Rose Tudor <rose.tudor@msvu.ca>",
   "license": "MIT",
   "main": "electron/main.cjs",
   "engines": {
@@ -15,13 +15,15 @@
     "check": "node tests/check.cjs",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
-    "dist:mac": "electron-builder --mac dmg zip --arm64 --x64",
-    "dist:win": "electron-builder --win nsis portable --x64",
-    "dist:linux": "electron-builder --linux AppImage deb --x64",
-    "mas": "electron-builder --mac mas --arm64"
+    "dist:mac": "CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac zip --arm64 --x64",
+    "dist:win": "electron-builder --win zip --x64 -c.win.signAndEditExecutable=false",
+    "dist:linux": "electron-builder --linux zip AppImage deb --x64",
+    "mas": "electron-builder --mac mas --arm64",
+    "dist:all": "bash scripts/build-release-zips.sh"
   },
   "devDependencies": {
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
-  }
+  },
+  "homepage": "https://kittenweed.itch.io/b3ll"
 }
