@@ -3674,6 +3674,28 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
   transform: none !important;
 }
 
+/* Color discipline: non-clickable bold stays same text color; star-eye yellow highlights interactive take words */
+.speech-text strong,
+body.in-studio .speech-text strong,
+body.in-studio .console-dock .speech-text strong {
+  color: inherit !important;
+  font-weight: 700;
+}
+.speech-text .word-ref {
+  color: #f9e2af !important;
+  font-weight: 700;
+  border-bottom: 1px dashed rgba(249, 226, 175, 0.72);
+  padding: 0 2px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, text-shadow 0.14s ease;
+}
+.speech-text .word-ref:hover,
+.speech-text .word-ref.active {
+  background: rgba(249, 226, 175, 0.18);
+  text-shadow: 0 0 8px rgba(249, 226, 175, 0.65);
+  border-bottom-style: solid;
+}
+
 </style>
 </head>
 <body>
@@ -5662,6 +5684,169 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
 </script>
 <script>
 /*
+ * Bell / bell-neural.js (Layer 2 Offline Neural Acoustic Estimator, INT8)
+ *
+ * Compact 48->96->96->5 residual MLP trained on 9,000 Klatt+Rosenberg vocal-tract
+ * frames spanning F0 80-360 Hz, OQ 0.35-0.88, VTL 12.8-18.8 cm, random mic-EQ tilts,
+ * and 10-45 dB room noise. Zero external dependencies (~24 KB INT8); runs locally
+ * in browser, Electron, and Node, fused with Layer 1 Burg+Viterbi in bell-dsp.js.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.BellNeural = factory();
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var MODEL = {"W1":["8gsNB+fo+Aj76/8kBv4d/vv/AA3uCQD4+NkH/QT60/8BEQHr/xT5+Pn99PUR/e0EAQH9+wYECRQM7hHs/QAN6RL92+7d8vX9FAQT9+718QA6zxDrBhgKBf0IEzMA7w4QCfv1+fL1BfsNDfUTBBHz9fkP/fsC9AANEPj39+X9Av71AP/2BeYEDPD75Pr7ACj9Dwbh+/AN99z/7/T9+xj8ASbw/wgw+AL5/fcWHgIC+gUVIPgXHO7/8BML/uPy/u0V9yMF9/npCvb9AAD6Bwr08QYE+AT2CwD5FgEI+PLuCvr39//yBvX2Af8E+fkH+TQEAgb6+vD2+R0S+wf99wr6AAYQ6xP6+/v0Aeft+fQUAvny7wYE9fcOA/wS7fbzBv4N6/MH9/wHFvr9+ALv/hQdARQD/fL4FgD1Egj9A+oQExL57v/jBO35/vkYJQH1Bxf3IQb85wkK+PQF9/EX9gYO7QHqBAf+Bf8lAzQR+DECBP3y/gQQ8vrvDfIGB+LmGfDlF+8G8TED9vL2/eLq9hAw5wEZ+vcJDf8E9AYBAvvy+v4EJf/4CwPw7hYWA//4A/D89gLj8vHy9ecEBhb7/BXvBgL3Kv8gBvYN5e72BP0D6gL2OfkB/fECAykG5wcDEAwG9g0B+O/8Ew/xAwf1+wkA9hEE/QD8FwABDwn8+QD96gX/9v/7COkRD/v7+AH09h39FAgWAQT9BP30BePz+AXy8vzr8P3r8AP3Cff/DeMKKfv9BADsAw//G+779+kIIvPnHOgDBg0B9QD29/r89hju/xEUBPYM/gDmBAb4CRX5IhEABP/0A/UTBAHzHgoC99f/EQP3Bv/z9f7/Bwf8BA8I5ecE9/HuA/cN/gIBBvvq7/0R8fzr6f8H+vbw//8E9P7//f8C/wALGff2CegC/xkGAP4CAQf//QDxCi32/RwU8gz8DwEKC/gD/vv3+f4H8v8AF/b09wL09vP2AvX6AP0P/vDtC/f0A/YCFP8M/AMGCPARGP34CQv+BfXj6AL26ekUAALz/PT93AL3CQH3B/YFBvgNAQH58QD7CAjyCxUB+AD0+f8RAPzxBfsG6/4D+uX7DP78E//1BfUV//j0ABwe/ff38Pvo7fMA6vsi/gEKFO/1+fnv9fwP7QDuFQkZ0wQD8g4C+fDk8/ULEPH78BP/CvgO/PLyEgDw+grw8hHsCvv0CQAxCBIWKvEf6AD5+Rj57AAP//729/jy//b0/PwBCvjw/g8R6+zwBgICBiUIA/8THgAbBQEDHvvz8wDwGgIMACwB+vsL+gsD/gf9+QLyAAIK+gDzBAD44gr3/RX0D/71/v/sC/cA+PruAfr69wP6BPz5+xLz9AMHAfUS+wILBfr98wMQ+PgEDPoJB/UdBfn9+QH+Ee4G9ADzAw8A2gD78xv6CwL5EPwZ/Qf8ABT5/PsE/gXwCwD1+/7++Q8D/f4C//8HAgEF+QQYFvv4D/b8Bf0M8AL0BQH6CfHy+wkF/QDq/gb19AMED/v9AQP+6fn68gr/Afv69gT43QD0FeoeCAj7+wEK+vwD9fj2CRQJ/RkCAv38EAD6Ef7+8AjsHCQHBgAMCAoE6gUKBP0E/gb9B/7y+QT29wj0D//zAQoS/wL5+ggDDBX+9uzt9AoD8/4CBgT3BQTy/P7l8P7wBPH8AAjx+QoN7g8g9/MABgvs+gwF/v7yBAAABB/3+Q737PIB7QAJBAPz/Qfr9gkDDPX4APEG/AHz8Bn1FRjo/hQSBQH//gn47hcG+esmD/bt8gkG9f8F/vr0+Ab5AfQSCvns/wIS6AoOAvYF9vQE/fAG+wIN/AXx+QAH+v8H6//27fX7CgACDxD4/gH+9QH7FhIE9gIGBfn/Ce/6DBPg/PcR+Af49wf//Rr9Dub6/frw7Pv3CPfu/gDv9gEOBQsU9voPBP8G8PnwA/sa7/kF/v8QAfYO9AL3CAAQ/fMM/v0TARP87QAECgTuDvTr+wYGBAgG//73APsABfoBAQ7w9vwK/QEB++H86vsGDQkPDvfr9gLzBuv59wL8+wQJCAMC4P77Bfb97wcD9gQC8fwF/woNAeoM+wb4+gD5GwQE/AP9CAH+DgD/BAL7/fkFEAX88g35BQIDAfkV/Ab67PoW+wgXCfz4AOb0+/MP+v4E//Lx7v0OAPTyBgcD9/QO+wH88QIMCPkE5w769QUO6wD6BAgDAvYN9Qb0+wAEBwUEFQYC+/8AAgAG/PTw9wHz8/v94Qn0CgIE/vsB/QL17fgW+P8UBvz9BgT9+/ITCwkCA/fv+QIF+fYE+v0U9vQI/gUKCQEE+/IM6Av/+AIR/AoD9wMBCAEP8gD7CgD59gb7+PoKAgfx+QAABPkHBP8AE/3s6fr/DP4B+f4MBf/68O8h9PsHCvb3A+sU/PYFBA4M9fXm6gMKEAr49vgZ7/8JAAEJIfMH+fkB5gYK+/wOCAX4+AIFCP0Q7f/4CwD2AfoF9/8Q+wkDBwD1Dvj6Avn1Affn9wwAGPcIBP8EBBL8+fYU7gIE+/DtAvP89vUD/g8A9wPy+wcAASAHCgcaBQUU+gQEBfr8AQAB9QQBD/gGGO7/+QDvCvYB7AH8BAD1+AQFHwL/+v3/+AACD/EKCP34Gvj//wUCExMIBwP7APcN9/AJ7vsJBQcB9P7yBfz5ARD79/PwCwQG/h4BDwkQEAMT9A8G9gv7//MD/QUHB/YLL/YK7wr7BP787Pjv+AD4/gAC/f///gMF9gAGI/YKBQYPAwQF9PoAERH2/QD7BAEB9wcQ8QQQC/YHCAj6AAMI+wf/9An4A/4GCAj0CPz/CwoJ9AIA+v7/BfQBHP/99AAaHQMC7QD5/gQL6P/6AQADAgn9BgD+AQIMCAACEfMIBQQDBfwD9gABEAz8/vwEAvsHAwwI8foZAAUBBAYK/AcH9hAO9QT5Bv0HFvj0Af0HEAQJ9f4CCQgD/g/3If0H+vrvCwT96QX+AwAM7gEL9QAACfj/CAIJE/gPAAAG8/YCAAH+CP4JBAL4Av4BAwYL+wT8CAsN+gIOCggK+/sN9g8K+vgLABYoFgb8/v4E/gYNDgIL/PwJAQoGAgMGF/sXDf358A799fcFAgIU8PwMAQD/EAMDCf0T/vsRDwAK5wIJCAT5BAYG9Af/Bvb5APr59vj9AR0ZBfUE/wUQ8vUVAhL8BgAQ/Q4UEgn9CAf1/gYUHAICCgUFCwEC8PsGEPn7/f7z9vQG+wf+/v8kAPsL9QD/AxgG+fwCAvoJ9wAP5AUA+Pn7AQIDAQcAAAH6APf9/gUDBAoEDfj9A/wG8QLzAP8SCwUR+QEv+w7/8/75APkHBwQE+BEEBwDzABUFBPgDA/0F8/oE9wQA/wIUOQAHBAD8APz7Av/8/wQBAQAO8voB/fDs9AMB/foFEAf++gIB++8F/hEQIfv6AgEMDP8YCQURCBL99P0hAPf+GfkJ/vz4Afz8B//+Avr/BAkB//8BAgMM+wT6+BIAAf4EJwD++AD9/RUI/wEBBvUCBAALAPf3A/joA//s+wP+BwH7APwI+QUGAgIJFP/pAAMF+vP/+Qj9AgAL9Qv/9v8D/wMA+QT9AwADBP31BgAD/h369vkA/wQQ+v0I+A35BvsQJQD7BAD66QQBCQcHB/sDAAD/7voAB/77BP318fIECgf7/wME9AkHAvYEFAb4AAcEAvv6Avr59fsB9wkI+voFBgAM/Pr1/fby8gII8wAO9vf88QMB+P0L/wf1/u//CP75KwQBBQD7+vr9A/r3/PgIAgAD+P35+QruBfcF8wz9AAsGAgIDAeYIBfEEDwsDBvfp/v0MBPju/xT+CQv6EvPxC/P4+/j8/vgG+xP7CwIDBAUD7/oBBPsQ8vwX7g0FAf7iGwP/GAAN9xABAQD5CP4J/AAI9AYA/Qn/DPsK9gn//P4F8v4G/AEB/PX2CwPxDQb/9/b9Af759Q0L9QvwBPYQCfz2Bf/0De79/QT/DPz5/wX+9gsK/AEM//7yB/n9BAviC/4H/gD68QwDBwT7/v4K+QD6/v3+/wz59AEE+gb/8fwEAALgAAQF9QoSCQ0BAv39AAICCQH8CAAJCv4OFfzzDAQL9wECB/wTAxD27Q4bBvcIAQf3DQDz9QUHC/r9/gfsEPkG+gD++gD8B/QKAf0JAQAEEgvuAAwMBgUIBv0D7vH8+/zo/Az8+wsICgMHA/r+/wEIAPrz9Q4PEPkGDf35EQH6Af4C8fYE9fwIEQUaAvkJBREa+wQcCvgGEBT1BxDuEAD26QD3/hH++wIDDfoH/gAIDwkT9AoSFgMHBBb45QwGBP/lDxAH/f32D/v5AgD7DQT3Afv78QvpBg/4/wUeFgb+DwcF+/IGBOr37gP1AQvyBQkNBwfq+/8DBxP58xDqCPwE/QAABiL+Bv7rBwcEBAD6Dv0HAgIMBAH8Ef75AwD4BgX6CP4IB/4FBQMWCwEB+gb+/wT8BQ0q/Af9CBL8CAYfEAUB+wME/vodBwIa/AIC3BIHC/wB6AX+BgX6DQ8FAQUOCAD9+/IB/+8ZAwz0/AANC/QHEwIlBgcCCAIJCwIP/wP6B/AVBf4AAvAKDADtABX1CvgEBgn5DBHYCgUC7vgBBwj8/g3+9QX/CgLnCN0BDwoXAAgKA/UJEOUIAxIKBQYS7ADyCvMC/fv/Ff/+AAD5BfjuEgH4EQINE/n8BgENAQHzCB/0DvUBAvnfBwD//w4RAPcCExINKRftEQzvGf0ECwoNCQ0MCvsKGfwBBP/49BMcDAQF8gEEAyMABAfqCQELCwAAJhAFAPod+Az9CAD7C/AKCQIONQT6EgMGBxPwBgIIDRoDEAQJBfwFBgUGDRAFBv4X7ffp7wXOCvkZJPzo+AUNDREK3/MCAggGATH/2QH6BQn+8QsDCgzqDAcP8/8H+wAN+AYG/gb7AAT3FQD6FAMBD//18wP9EvwHBgHpBAcD9N/+CwQB+PUBBQXy/wgKC/0G9v4U9f0g/ggV//sZ+/0P9Qv5+gED+fsT/wkD9QkBFfD/AQ0CCOj1/Qj8/AIi3wADGQX+/+ry/QzcAwAaF/T5/ALl3wQCDvjyEhYO/QgZ/fryE+MN+v3/BQL9ExMhEvUT7QMI+xj2+//dHPwb9AIDDw0ICQ/sCQH28DkeFgX1/wMPDAP8Cd0rCv75EAIJ/QD++hz+E9QO+f73BwAD+frz/P71Bv35/hjyDu35AP8JBfsE//r5+0T79/rt+QoOAAUBC/DyAdfY/gAR7wjc///w6/j//hsIEwkQCNnsMfD67gsUFAHvDg4mDRAsHwb2LQD68wsGEC3//Rb2DgD/DRgLDwUUAQT5+B4QCwIQ+/0OAQIE6B0hEyz4CQXTDgodBCEMBQPq4ew6Bwn9CBT7+gkS5PQH//ERAAgECAD3DAoA/wEL6QPv+xn9BQrtCv/l/QABBgoB+0MCEAAFAwAHBggE//wNEAH7/fMABgP+/v/9AAL4+wsH/gEHB/j++P8DAf3+9vr6AwLzBgT0AgkFAAEE/Pf5/QT98QAG/+fkCfgCDP39Efr//gLyAv7s9wPwAAD7+AAFDhDvAAb1AwDsBAgKAQD7/v8L6AYBEPkAA/4SAAUD3v0XAwcLAgYS9AX6/QwC/gkV8QgS6f8J/QYOBgQLFwgJBP0LAPz2/ujyFPn5Bf739gP1/v8B/gf1HAX+/gAIB/EABQ4KBAD2+AD++goJBAv//gQDBvn//QUIAP/x/e3+/gju/gX1A//rDgIRBBj4/vwH/PsN/f4dEgDy/wL8AfwHCAQD+wf6AzvWCvj5EgcHCgE3C61R+gUIBgP77wD48v0BBKP3+AX96gD7A/4C/gr7/wAO/Qn/FwkD/v3mAAIE9QjzBh0J9f70EQMC+wYNJAT88wb28/x/AfXzAQH49QYPDggEDwECAAX3DggBCADy+QIb/eL7/gkF/wYhBQD7+vgBBLYI/wXvBQD6+wQKAwT39v4M+RcAFxgF/QYOAwAN7/0UBQ0G9AgMFf4K+QD9ABECBwv+B/sQAAMDBgIB8v0BBfkAEwUA9Br0EQsL+AX77fwW+vXg+enXCPcZGgD59Pn56PsZBvr/7wAPBQgG/vr/6/rvAv/48Av4BwL+/QgOEejq+w4FAvPvD/AQ/PHq5f7lBR7oDgERCPESA/rlAPP3EfrUHu/z",0.0056842,[48,96]],"b1":["zgk8Mdzg6uAL+tyB8ev23cgMC+q55dPk7ODv+hbq7OHT89np3wTs5Obsz8/f1N3gAtDu5c/y4Obrq+vY00/03bj53+3s5CXPH97mA9z/38v14v7Xztfl9eXI6One5+TZ",0.0027086,[96]],"W2":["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",0.0043195,[96,96]],"b2":["GeZ/3w3x49742PTUGejxDfb25fRA5O7h7Q8L/fTi8OHu7Q339eXr6tzm4i5HSt7lKxPk4d8E5/Hc3uT37vz269f29S7p2vPmIeTvPyUI9Vv66engP+Fg3+P/6+Xb9afp",0.0025931,[96]],"W3":["+aq3KngjGi8T+uYYPfJLCzcMIPEq0zHx8eHm/vnlEejd9A367/T68yLw8woUAdblDwD/B/bBCPfp8439/wM8C8wDIDrLCyT5/kfy9BcOGP396xDj+e/BA+MiAQ4GCQEC/uwyG9ceD0Lw9gMP5dEI7O5XF/Tm/+LvCO/12h0P/h4n+ADvPw7X9trxEjcHJAnB/+4SDfv7GAEZBxf7EgHpCwL7/QYoCO/R3Q4pOP4Buv/k9OYtAeH9AOoB7P/y8ur2+eL2B/De/AoNDentBxEIChoD4Ar/NvneITk+7zMDBgsZ/xES2yzU/vIO/tzfvz3yIwXfEB4F+RtF+gAc9BEF8Ooa6vP46+0i8gkkKOTkGPZC8P4KCxIgwvsA3A7wAeP62QsV9Av08gEg99L7+/cI7Arr6eEYHgELGQn+Dwjz7fIB6ewWCQcJ6wIVuQ7qAQb/HOgXIuel6zr1CxIX8dcSFwP3AgEr4Q4L/P7tGCQJ4BfW6+Hx8dEgGy8W6RYaG+sl/hMRF8f19w8cFun6PX8FFQgE/D7nOBwG++Lq69sbHiMPCOLcAQsXGhr79+T0IydKAS1M8PYn/ArRDecT8wT62CwxBuEEHfQVLukq9vjpEBPtFiHcHhMO+N37zN74Bhvo",0.0030258,[96,5]],"b3":["IyxcJX8=",0.0019792,[5]],"melBins":[7,10,13,16,19,22,25,29,33,37,41,45,50,54,59,65,70,76,82,89,96,103,110,118,126,135,144,154,164,174,185,197,209,222,236,250,265,281,297,315,333,352]};
+  var SR = 16000;
+  var N_FRAME = 640;
+  var N_FFT = 1024;
+  var N_MELS = 40;
+
+  function decodeInt8(entry) {
+    var b64 = entry[0], scale = entry[1];
+    var raw;
+    if (typeof Buffer !== 'undefined') {
+      raw = Buffer.from(b64, 'base64');
+    } else {
+      var bin = atob(b64);
+      raw = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+    }
+    var out = new Float32Array(raw.length);
+    for (var j = 0; j < raw.length; j++) {
+      var v = raw[j] > 127 ? raw[j] - 256 : raw[j];
+      out[j] = v * scale;
+    }
+    return out;
+  }
+
+  var W1 = decodeInt8(MODEL.W1), b1 = decodeInt8(MODEL.b1);
+  var W2 = decodeInt8(MODEL.W2), b2 = decodeInt8(MODEL.b2);
+  var W3 = decodeInt8(MODEL.W3), b3 = decodeInt8(MODEL.b3);
+  var BINS = MODEL.melBins;
+
+  // Build normalized Mel filterbank (40 x 513) matching training pipeline identically
+  var FB = [];
+  for (var m = 0; m < N_MELS; m++) {
+    var lo = BINS[m], mid = BINS[m + 1], hi = BINS[m + 2];
+    if (mid <= lo) mid = lo + 1;
+    if (hi <= mid) hi = mid + 1;
+    var row = [];
+    var sum = 0;
+    for (var k = lo; k < mid; k++) {
+      if (k <= 512) { var w = (k - lo) / (mid - lo); if (w > 0) { row.push([k, w]); sum += w; } }
+    }
+    for (k = mid; k < hi; k++) {
+      if (k <= 512) { var w2 = (hi - k) / (hi - mid); if (w2 > 0) { row.push([k, w2]); sum += w2; } }
+    }
+    for (var r = 0; r < row.length; r++) row[r][1] /= (sum || 1);
+    FB.push(row);
+  }
+
+  var X_IDX = new Float32Array(N_MELS);
+  var X_DOT = 0;
+  for (m = 0; m < N_MELS; m++) {
+    X_IDX[m] = -1.0 + (2.0 * m) / (N_MELS - 1);
+    X_DOT += X_IDX[m] * X_IDX[m];
+  }
+
+  function extractFeaturesFromPowerSpec(powerSpec, f0Hz, snrProxy) {
+    var melE = new Float32Array(N_MELS);
+    var mean = 0;
+    for (var m = 0; m < N_MELS; m++) {
+      var row = FB[m];
+      var acc = 0;
+      for (var r = 0; r < row.length; r++) acc += powerSpec[row[r][0]] * row[r][1];
+      melE[m] = Math.log10(acc + 1e-8);
+      mean += melE[m];
+    }
+    mean /= N_MELS;
+    var slope = 0;
+    for (m = 0; m < N_MELS; m++) slope += (melE[m] - mean) * X_IDX[m];
+    slope /= (X_DOT + 1e-8);
+
+    var melNorm = new Float32Array(N_MELS);
+    var sq = 0;
+    for (m = 0; m < N_MELS; m++) {
+      var v = melE[m] - mean - 0.55 * slope * X_IDX[m];
+      melNorm[m] = v;
+      sq += v * v;
+    }
+    var std = Math.sqrt(sq / N_MELS) + 1e-5;
+    var feat = new Float32Array(48);
+    for (m = 0; m < N_MELS; m++) feat[m] = melNorm[m] / std;
+
+    var binHz = SR / N_FFT;
+    function bandDb(fLo, fHi) {
+      var i0 = Math.max(1, Math.floor(fLo / binHz));
+      var i1 = Math.min(powerSpec.length - 1, Math.floor(fHi / binHz));
+      var s = 0;
+      for (var k = i0; k <= i1; k++) s += powerSpec[k];
+      return Math.log10(s + 1e-8);
+    }
+    function harmDb(fh) {
+      var c = Math.round(fh / binHz);
+      var lo = Math.max(1, c - 2), hi = Math.min(powerSpec.length - 1, c + 2);
+      var mx = 0;
+      for (var k = lo; k <= hi; k++) if (powerSpec[k] > mx) mx = powerSpec[k];
+      return Math.log10(mx + 1e-8);
+    }
+    var bLow = bandDb(80, 500), bMid1 = bandDb(500, 1200), bMid2 = bandDb(1200, 2600), bHigh = bandDb(2600, 5200);
+    var h1h2 = (f0Hz >= 60 && f0Hz <= 450) ? (harmDb(f0Hz) - harmDb(2 * f0Hz)) : 0;
+    var h1h3 = (f0Hz >= 60 && f0Hz <= 450) ? (harmDb(f0Hz) - harmDb(3 * f0Hz)) : 0;
+
+    feat[40] = f0Hz / 400.0;
+    feat[41] = slope / 2.0;
+    feat[42] = (bMid1 - bLow) / 3.0;
+    feat[43] = (bMid2 - bMid1) / 3.0;
+    feat[44] = (bHigh - bMid2) / 3.0;
+    feat[45] = h1h2 / 3.0;
+    feat[46] = h1h3 / 3.0;
+    feat[47] = Math.max(0, Math.min(1, snrProxy || 0.7));
+    return feat;
+  }
+
+  function predictFromPowerSpec(powerSpec, f0Hz, snrProxy) {
+    var x = extractFeaturesFromPowerSpec(powerSpec, f0Hz, snrProxy);
+    var a1 = new Float32Array(96);
+    for (var j = 0; j < 96; j++) {
+      var s = b1[j];
+      for (var i = 0; i < 48; i++) s += x[i] * W1[i * 96 + j];
+      a1[j] = s > 0 ? s : 0;
+    }
+    var a2 = new Float32Array(96);
+    for (j = 0; j < 96; j++) {
+      var s2 = b2[j];
+      for (i = 0; i < 96; i++) s2 += a1[i] * W2[i * 96 + j];
+      a2[j] = (s2 > 0 ? s2 : 0) + a1[j];
+    }
+    var out = new Float32Array(5);
+    for (j = 0; j < 5; j++) {
+      var s3 = b3[j];
+      for (i = 0; i < 96; i++) s3 += a2[i] * W3[i * 5 + j];
+      out[j] = s3;
+    }
+    var f1 = Math.max(200, Math.min(1150, out[0] * 5000.0));
+    var f2 = Math.max(f1 + 200, Math.min(3200, out[1] * 5000.0));
+    var f3 = Math.max(f2 + 250, Math.min(4300, out[2] * 5000.0));
+    var oq = Math.max(0.30, Math.min(0.92, out[3]));
+    var vtlCm = Math.max(12.0, Math.min(19.5, out[4] * 20.0));
+    return { f1: f1, f2: f2, f3: f3, oq: oq, vtlCm: vtlCm };
+  }
+
+  return {
+    version: 'neural-int8-v1',
+    predictFromPowerSpec: predictFromPowerSpec
+  };
+});
+
+</script>
+  <script>
+/*
  * Bell / bell-dsp.js
  *
  * Offline and live acoustic measurement for Bell. Deliberately dependency-free
@@ -5695,6 +5880,88 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
   'use strict';
 
   var EPS = 1e-12;
+  function getBellNeural() {
+    if (typeof self !== 'undefined' && self.BellNeural) return self.BellNeural;
+    if (typeof window !== 'undefined' && window.BellNeural) return window.BellNeural;
+    if (typeof require === 'function') {
+      try { return require('./bell-neural.js'); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+
+  // Real-data 3D spectrogram surface builder (32 time cols x 20 log-Hz rows, 120..4500 Hz)
+  // plus per-slice tracked F1, F2, and acoustic stress score (heavy weight / clarity dip / F2 drift).
+  function buildSpectrogram3d(rawSlices, medF2) {
+    if (!rawSlices || !rawSlices.length) return null;
+    var COLS = 32;
+    var ROWS = 20;
+    var grid = new Array(COLS * ROWS);
+    var f1Track = new Array(COLS);
+    var f2Track = new Array(COLS);
+    var stressTrack = new Array(COLS);
+    var n = rawSlices.length;
+    var refF2 = medF2 || 1750;
+
+    for (var c = 0; c < COLS; c++) {
+      var pos = n === 1 ? 0 : (c / (COLS - 1)) * (n - 1);
+      var i0 = Math.floor(pos);
+      var i1 = Math.min(n - 1, i0 + 1);
+      var frac = pos - i0;
+      var s0 = rawSlices[i0];
+      var s1 = rawSlices[i1];
+      for (var r = 0; r < ROWS; r++) {
+        var v = s0.bands[r] * (1 - frac) + s1.bands[r] * frac;
+        grid[c * ROWS + r] = Math.round(clamp(v, 0, 1) * 1000) / 1000;
+      }
+      f1Track[c] = s0.f1 && s1.f1 ? Math.round(s0.f1 * (1 - frac) + s1.f1 * frac) : (s0.f1 || s1.f1 || null);
+      f2Track[c] = s0.f2 && s1.f2 ? Math.round(s0.f2 * (1 - frac) + s1.f2 * frac) : (s0.f2 || s1.f2 || null);
+      var wEst = (s0.weight * (1 - frac) + s1.weight * frac);
+      var clEst = (s0.clarity * (1 - frac) + s1.clarity * frac);
+      var f2Drop = f2Track[c] ? clamp((refF2 - f2Track[c]) / 650, 0, 1) : 0;
+      var wStress = clamp((wEst - 0.58) / 0.34, 0, 1);
+      var clStress = clamp((0.68 - clEst) / 0.35, 0, 1);
+      var st = clamp(wStress * 0.50 + f2Drop * 0.30 + clStress * 0.20, 0, 1);
+      stressTrack[c] = Math.round(st * 1000) / 1000;
+    }
+    return { cols: COLS, rows: ROWS, fMin: 120, fMax: 4500, grid: grid, f1Track: f1Track, f2Track: f2Track, stressTrack: stressTrack };
+  }
+
+  function extract20LogBands(powerSpec, sampleRate) {
+    var ROWS = 20;
+    var fMin = 120, fMax = 4500;
+    var binHz = sampleRate / ((powerSpec.length - 1) * 2);
+    var bands = new Float32Array(ROWS);
+    var maxDb = -120;
+    var rawDb = new Float32Array(ROWS);
+    for (var r = 0; r < ROWS; r++) {
+      var fa = fMin * Math.pow(fMax / fMin, r / ROWS);
+      var fb = fMin * Math.pow(fMax / fMin, (r + 1) / ROWS);
+      var k0 = Math.max(1, Math.floor(fa / binHz));
+      var k1 = Math.min(powerSpec.length - 1, Math.max(k0, Math.ceil(fb / binHz)));
+      var sum = 0;
+      for (var k = k0; k <= k1; k++) sum += powerSpec[k];
+      var db = 10 * Math.log10(sum / Math.max(1, k1 - k0 + 1) + 1e-10);
+      rawDb[r] = db;
+      if (db > maxDb) maxDb = db;
+    }
+    // Dynamic 42 dB range relative to slice peak so formants stand out cleanly in 3D relief
+    for (r = 0; r < ROWS; r++) {
+      bands[r] = clamp((rawDb[r] - (maxDb - 42)) / 42, 0, 1);
+    }
+    return bands;
+  }
+
+  function powerSpectrum1024(windowedFrame) {
+    var spec = spectrumOf(windowedFrame);
+    var half = spec.size / 2;
+    var pow = new Float64Array(half + 1);
+    for (var k = 0; k <= half; k++) {
+      pow[k] = spec.re[k] * spec.re[k] + spec.im[k] * spec.im[k];
+    }
+    return pow;
+  }
+
   var ANALYSIS_SR = 16000;
   var FRAME_SIZE = 640; // 40 ms at 16 kHz
   var HOP_SIZE = 320;
@@ -5981,14 +6248,22 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
     return a;
   }
 
-  function lpcFormants(frame, sampleRate) {
+  /* =========================================================================
+   * LAYER 1: PRAAT-GRADE ACOUSTIC ENGINE (v1.3.0, offline-v3)
+   *   1. Burg LPC (order 12 at 11 kHz) -> Aberth-Ehrlich complex root solver
+   *   2. Viterbi dynamic-programming formant tracker (F1, F2, F3) on vowel nuclei
+   *   3. Formant Dispersion (Delta-F) & estimated Vocal Tract Length (VTL cm)
+   *   4. Iseli-Shuang-Alwan formant-corrected glottal weight (H1*-H2*, H1*-A3*)
+   *   5. True 2D time-and-quefrency smoothed CPPS
+   * ========================================================================= */
+
+  function lpcFormantsLegacy(frame, sampleRate) {
     if (!frame || frame.length < 256) return null;
     var order = 14;
     var pre = new Float64Array(frame.length);
     pre[0] = frame[0];
     for (var i = 1; i < frame.length; i++) pre[i] = frame[i] - 0.97 * frame[i - 1];
     var windowed = hann(pre);
-
     var autocorrelation = new Float64Array(order + 1);
     for (var lag = 0; lag <= order; lag++) {
       var sum = 0;
@@ -5996,29 +6271,22 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
       autocorrelation[lag] = sum;
     }
     if (!(autocorrelation[0] > EPS)) return null;
-
     var coefficients = levinson(autocorrelation, order);
     if (!coefficients) return null;
-
     var bins = 256;
     var spectrum = new Float64Array(bins + 1);
     for (var bin = 0; bin <= bins; bin++) {
       var omega = (Math.PI * bin) / bins;
-      var re = 0;
-      var im = 0;
+      var re = 0, im = 0;
       for (var p = 0; p <= order; p++) {
         re += coefficients[p] * Math.cos(omega * p);
         im -= coefficients[p] * Math.sin(omega * p);
       }
-      var magnitude = Math.sqrt(re * re + im * im);
-      spectrum[bin] = 20 * Math.log10(Math.max(magnitude, 1e-6));
+      spectrum[bin] = 20 * Math.log10(Math.max(Math.sqrt(re * re + im * im), 1e-6));
     }
-
-    // Smooth enough to avoid window ripple, not enough to erase a formant.
     var smooth = new Float64Array(bins + 1);
     for (bin = 0; bin <= bins; bin++) {
-      var total = 0;
-      var count = 0;
+      var total = 0, count = 0;
       for (var offset = -2; offset <= 2; offset++) {
         var at = bin + offset;
         if (at < 0 || at > bins) continue;
@@ -6027,32 +6295,493 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
       }
       smooth[bin] = total / Math.max(1, count);
     }
-
     function findPeak(lowHz, highHz) {
       var low = Math.max(2, Math.floor((lowHz / (sampleRate / 2)) * bins));
       var high = Math.min(bins - 2, Math.ceil((highHz / (sampleRate / 2)) * bins));
-      var bestBin = -1;
-      var bestScore = -Infinity;
+      var bestBin = -1, bestScore = -Infinity;
       for (var b = low; b <= high; b++) {
         if (smooth[b] < smooth[b - 1] || smooth[b] < smooth[b + 1]) continue;
-        var prominence = smooth[b] - Math.min(smooth[b - 2], smooth[b + 2]);
-        var score = smooth[b] + prominence * 0.55;
-        if (score > bestScore) {
-          bestScore = score;
-          bestBin = b;
-        }
+        var prom = smooth[b] - Math.min(smooth[b - 2], smooth[b + 2]);
+        var sc = smooth[b] + prom * 0.55;
+        if (sc > bestScore) { bestScore = sc; bestBin = b; }
       }
-      if (bestBin < 0) return null;
-      return (bestBin / bins) * (sampleRate / 2);
+      return bestBin < 0 ? null : (bestBin / bins) * (sampleRate / 2);
     }
-
     var f1 = findPeak(250, 1100);
     var f2 = findPeak(850, 3300);
     if (f1 && f2 && f2 < f1 + 240) f2 = findPeak(f1 + 240, 3300);
+    return { f1: f1 && f1 > 180 ? f1 : null, f2: f2 && f2 > 500 ? f2 : null };
+  }
+
+  function burgLpc(x, order) {
+    var n = x.length;
+    if (n <= order + 2) return null;
+    var ef = new Float64Array(n);
+    var eb = new Float64Array(n);
+    for (var i = 0; i < n; i++) { ef[i] = x[i]; eb[i] = x[i]; }
+    var a = new Float64Array(order + 1);
+    var aPrev = new Float64Array(order + 1);
+    a[0] = 1;
+    for (var m = 1; m <= order; m++) {
+      var num = 0;
+      var den = 0;
+      for (i = m; i < n; i++) {
+        num += ef[i] * eb[i - 1];
+        den += ef[i] * ef[i] + eb[i - 1] * eb[i - 1];
+      }
+      if (!(den > EPS)) break;
+      var k = -2 * num / den;
+      k = clamp(k, -0.9995, 0.9995);
+      for (i = 0; i < m; i++) aPrev[i] = a[i];
+      a[m] = k;
+      for (i = 1; i < m; i++) a[i] = aPrev[i] + k * aPrev[m - i];
+      for (i = n - 1; i >= m; i--) {
+        var fOld = ef[i];
+        var bOld = eb[i - 1];
+        ef[i] = fOld + k * bOld;
+        eb[i] = bOld + k * fOld;
+      }
+    }
+    return a;
+  }
+
+  // Aberth-Ehrlich simultaneous complex root finder for A(z) = sum_{k=0}^p a[k] z^{p-k}
+  function polyRootsAberth(coeffs) {
+    var deg = coeffs.length - 1;
+    while (deg > 0 && Math.abs(coeffs[deg]) < 1e-14) deg--;
+    if (deg < 2) return [];
+    var c = new Float64Array(deg + 1);
+    var lead = coeffs[0];
+    if (Math.abs(lead) < 1e-14) return [];
+    for (var i = 0; i <= deg; i++) c[i] = coeffs[i] / lead;
+
+    // Initial roots on a slightly asymmetric circle inside unit disk
+    var zr = new Float64Array(deg);
+    var zi = new Float64Array(deg);
+    for (i = 0; i < deg; i++) {
+      var ang = (2 * Math.PI * i) / deg + 0.137;
+      var rad = 0.85 + 0.05 * (i % 3);
+      zr[i] = rad * Math.cos(ang);
+      zi[i] = rad * Math.sin(ang);
+    }
+
+    for (var iter = 0; iter < 55; iter++) {
+      var maxStep = 0;
+      for (i = 0; i < deg; i++) {
+        var xr = zr[i], xi = zi[i];
+        // Horner evaluation of P(z) and P'(z)
+        var pr = c[0], pi = 0;
+        var dr = 0, di = 0;
+        for (var k = 1; k <= deg; k++) {
+          var ndr = dr * xr - di * xi + pr;
+          var ndi = dr * xi + di * xr + pi;
+          dr = ndr; di = ndi;
+          var npr = pr * xr - pi * xi + c[k];
+          var npi = pr * xi + pi * xr;
+          pr = npr; pi = npi;
+        }
+        var dMag2 = dr * dr + di * di;
+        if (dMag2 < 1e-24) continue;
+        // w = P(z) / P'(z)
+        var wr = (pr * dr + pi * di) / dMag2;
+        var wi = (pi * dr - pr * di) / dMag2;
+
+        // s = sum_{j != i} 1 / (z_i - z_j)
+        var sr = 0, si = 0;
+        for (var j = 0; j < deg; j++) {
+          if (j === i) continue;
+          var rx = xr - zr[j];
+          var ry = xi - zi[j];
+          var r2 = rx * rx + ry * ry;
+          if (r2 < 1e-24) continue;
+          sr += rx / r2;
+          si -= ry / r2;
+        }
+        // denom = 1 - w * s
+        var qr = 1 - (wr * sr - wi * si);
+        var qi = -(wr * si + wi * sr);
+        var q2 = qr * qr + qi * qi;
+        if (q2 < 1e-24) continue;
+        var stepR = (wr * qr + wi * qi) / q2;
+        var stepI = (wi * qr - wr * qi) / q2;
+        zr[i] -= stepR;
+        zi[i] -= stepI;
+        var stepMag = Math.sqrt(stepR * stepR + stepI * stepI);
+        if (stepMag > maxStep) maxStep = stepMag;
+      }
+      if (maxStep < 1e-9) break;
+    }
+
+    var roots = [];
+    for (i = 0; i < deg; i++) {
+      if (zi[i] > 1e-6) {
+        var r = Math.sqrt(zr[i] * zr[i] + zi[i] * zi[i]);
+        if (r > 0.35 && r < 0.9999) {
+          roots.push({ re: zr[i], im: zi[i], r: r });
+        }
+      }
+    }
+    return roots;
+  }
+
+  function downsampleLowpass(frame, fromSr, toSr) {
+    if (fromSr <= toSr + 50) return { data: frame, sr: fromSr };
+    // Simple 9-tap windowed-sinc anti-aliasing FIR before linear decimation
+    var cutoff = (toSr * 0.45) / fromSr;
+    var half = 4;
+    var kernel = new Float64Array(half * 2 + 1);
+    var kSum = 0;
+    for (var k = -half; k <= half; k++) {
+      var sinc = k === 0 ? 2 * cutoff : Math.sin(2 * Math.PI * cutoff * k) / (Math.PI * k);
+      var win = 0.54 + 0.46 * Math.cos((Math.PI * k) / half);
+      kernel[k + half] = sinc * win;
+      kSum += kernel[k + half];
+    }
+    for (k = 0; k < kernel.length; k++) kernel[k] /= kSum;
+
+    var filtered = new Float64Array(frame.length);
+    for (var i = 0; i < frame.length; i++) {
+      var acc = 0;
+      for (k = -half; k <= half; k++) {
+        var idx = clamp(i + k, 0, frame.length - 1);
+        acc += frame[idx] * kernel[k + half];
+      }
+      filtered[i] = acc;
+    }
+    var ratio = fromSr / toSr;
+    var outLen = Math.max(64, Math.floor(frame.length / ratio));
+    var out = new Float64Array(outLen);
+    for (i = 0; i < outLen; i++) {
+      var pos = i * ratio;
+      var lo = Math.floor(pos);
+      var hi = Math.min(filtered.length - 1, lo + 1);
+      var frac = pos - lo;
+      out[i] = filtered[lo] * (1 - frac) + filtered[hi] * frac;
+    }
+    return { data: out, sr: toSr };
+  }
+
+  function burgFormantCandidates(frame, sampleRate, maxFormantHz) {
+    if (!frame || frame.length < 200) return [];
+    var targetSr = Math.min(sampleRate, (maxFormantHz || 5500) * 2);
+    var ds = downsampleLowpass(frame, sampleRate, targetSr);
+    var x = ds.data;
+    var sr = ds.sr;
+    var pre = new Float64Array(x.length);
+    var alpha = Math.exp(-2 * Math.PI * 50 / sr);
+    pre[0] = x[0];
+    for (var i = 1; i < x.length; i++) pre[i] = x[i] - alpha * x[i - 1];
+    // Gaussian-like window (Praat uses Gaussian; Hann is close and zero-sidelobe)
+    var windowed = hann(pre);
+    var order = 12;
+    var a = burgLpc(windowed, order);
+    if (!a) return [];
+    var roots = polyRootsAberth(a);
+    var poles = [];
+    for (i = 0; i < roots.length; i++) {
+      var freq = (sr / (2 * Math.PI)) * Math.atan2(roots[i].im, roots[i].re);
+      var bw = -(sr / Math.PI) * Math.log(roots[i].r);
+      if (freq >= 180 && freq <= (sr * 0.47) && bw > 10 && bw <= 650) {
+        poles.push({ freq: freq, bw: bw });
+      }
+    }
+    poles.sort(function (u, v) { return u.freq - v.freq; });
+    return poles;
+  }
+
+  function pickFrameFormants(poles) {
+    if (!poles || !poles.length) return null;
+    // Build plausible (F1, F2, F3) triplets from sorted narrow-bandwidth poles
+    var f1 = null, f2 = null, f3 = null;
+    var b1 = 90, b2 = 120, b3 = 160;
+    var p1List = poles.filter(function (p) { return p.freq >= 200 && p.freq <= 1150; });
+    var p2List = poles.filter(function (p) { return p.freq >= 650 && p.freq <= 3150; });
+    var p3List = poles.filter(function (p) { return p.freq >= 1750 && p.freq <= 4400; });
+
+    if (p1List.length) {
+      // Prefer lowest narrow pole in F1 band
+      p1List.sort(function (a, b) { return (a.bw * 0.35 + a.freq * 0.15) - (b.bw * 0.35 + b.freq * 0.15); });
+      f1 = p1List[0].freq; b1 = p1List[0].bw;
+    }
+    if (p2List.length) {
+      var validP2 = p2List.filter(function (p) { return !f1 || p.freq >= f1 + 200; });
+      if (validP2.length) {
+        // Prefer narrowest/lowest pole above F1 + 200 Hz
+        validP2.sort(function (a, b) { return (a.freq + a.bw * 1.4) - (b.freq + b.bw * 1.4); });
+        f2 = validP2[0].freq; b2 = validP2[0].bw;
+      }
+    }
+    if (p3List.length) {
+      var validP3 = p3List.filter(function (p) { return !f2 || p.freq >= f2 + 250; });
+      if (validP3.length) {
+        validP3.sort(function (a, b) { return (a.freq + a.bw * 1.1) - (b.freq + b.bw * 1.1); });
+        f3 = validP3[0].freq; b3 = validP3[0].bw;
+      }
+    }
+    if (!f1 && !f2) return null;
+    return { f1: f1, f2: f2, f3: f3, b1: b1, b2: b2, b3: b3, poles: poles };
+  }
+
+  function lpcFormants(frame, sampleRate, maxFormantHz) {
+    var poles = burgFormantCandidates(frame, sampleRate, maxFormantHz || 5500);
+    return pickFrameFormants(poles);
+  }
+
+  // Viterbi dynamic-programming formant tracker across voiced vowel-nucleus frames
+  function trackFormantsViterbi(poleFrames) {
+    if (!poleFrames || !poleFrames.length) return [];
+    // Generate candidate (F1, F2, F3) states per frame
+    var stateLists = poleFrames.map(function (poles) {
+      var states = [];
+      if (poles && poles.length >= 2) {
+        for (var i = 0; i < poles.length; i++) {
+          if (poles[i].freq < 200 || poles[i].freq > 1150) continue;
+          for (var j = i + 1; j < poles.length; j++) {
+            if (poles[j].freq < poles[i].freq + 200 || poles[j].freq > 3150) continue;
+            var matched3 = false;
+            for (var k = j + 1; k < poles.length; k++) {
+              if (poles[k].freq < poles[j].freq + 250 || poles[k].freq > 4400) continue;
+              states.push({
+                f1: poles[i].freq, b1: poles[i].bw,
+                f2: poles[j].freq, b2: poles[j].bw,
+                f3: poles[k].freq, b3: poles[k].bw
+              });
+              matched3 = true;
+            }
+            if (!matched3) {
+              states.push({
+                f1: poles[i].freq, b1: poles[i].bw,
+                f2: poles[j].freq, b2: poles[j].bw,
+                f3: null, b3: 180
+              });
+            }
+          }
+        }
+      }
+      if (!states.length) {
+        var fallback = pickFrameFormants(poles);
+        if (fallback && fallback.f1 && fallback.f2) {
+          states.push(fallback);
+        }
+      }
+      return states;
+    });
+
+    function emitCost(s) {
+      // Gentle physical priors + bandwidth penalty (narrower poles = cleaner resonances)
+      var c = Math.pow((s.f1 - 560) / 360, 2) * 0.45
+            + Math.pow((s.f2 - 1650) / 780, 2) * 0.35
+            + (s.b1 / 420) * 0.55 + (s.b2 / 480) * 0.55;
+      if (s.f3) {
+        c += Math.pow((s.f3 - 2750) / 700, 2) * 0.30 + (s.b3 / 550) * 0.35;
+      } else {
+        c += 0.4;
+      }
+      return c;
+    }
+
+    function transCost(a, b) {
+      var d1 = (a.f1 - b.f1) / 140;
+      var d2 = (a.f2 - b.f2) / 260;
+      var d3 = (a.f3 && b.f3) ? (a.f3 - b.f3) / 320 : 0.3;
+      return d1 * d1 + d2 * d2 + d3 * d3 * 0.6;
+    }
+
+    var T = stateLists.length;
+    var dp = new Array(T);
+    var back = new Array(T);
+    var lastValidIdx = -1;
+
+    for (var t = 0; t < T; t++) {
+      var curr = stateLists[t];
+      if (!curr.length) { dp[t] = null; back[t] = null; continue; }
+      dp[t] = new Float64Array(curr.length);
+      back[t] = new Int32Array(curr.length);
+      if (lastValidIdx < 0) {
+        for (var s = 0; s < curr.length; s++) {
+          dp[t][s] = emitCost(curr[s]);
+          back[t][s] = -1;
+        }
+      } else {
+        var prev = stateLists[lastValidIdx];
+        var gapScale = 1 / Math.max(1, t - lastValidIdx);
+        for (s = 0; s < curr.length; s++) {
+          var best = Infinity;
+          var bestP = 0;
+          var ec = emitCost(curr[s]);
+          for (var p = 0; p < prev.length; p++) {
+            var cand = dp[lastValidIdx][p] + transCost(prev[p], curr[s]) * gapScale + ec;
+            if (cand < best) { best = cand; bestP = p; }
+          }
+          dp[t][s] = best;
+          back[t][s] = bestP;
+        }
+      }
+      lastValidIdx = t;
+    }
+
+    var tracked = new Array(T).fill(null);
+    if (lastValidIdx < 0) return tracked;
+    var bestFinal = 0;
+    for (var sIdx = 1; sIdx < dp[lastValidIdx].length; sIdx++) {
+      if (dp[lastValidIdx][sIdx] < dp[lastValidIdx][bestFinal]) bestFinal = sIdx;
+    }
+    var curState = bestFinal;
+    for (t = lastValidIdx; t >= 0; t--) {
+      if (!dp[t]) continue;
+      tracked[t] = stateLists[t][curState];
+      curState = back[t][curState];
+      if (curState < 0) break;
+    }
+    return tracked;
+  }
+
+  // Reby & McComb / Fitch vocal-tract formant dispersion (Delta-F) & VTL (cm)
+  function formantDispersionVtl(f1, f2, f3) {
+    var nums = [];
+    if (f1 && f2 && f3) {
+      // Least-squares fit of F_i = (i - 0.5) * DeltaF for i = 1, 2, 3
+      // sum((i-0.5)*F_i) / sum((i-0.5)^2) where weights are 0.5, 1.5, 2.5 (sum sq = 8.75)
+      var df = (0.5 * f1 + 1.5 * f2 + 2.5 * f3) / 8.75;
+      if (df > 650 && df < 1650) {
+        return { deltaF: df, vtlCm: 35000 / (2 * df) };
+      }
+    }
+    if (f1 && f2) {
+      var df2 = (0.5 * f1 + 1.5 * f2) / 2.5;
+      if (df2 > 650 && df2 < 1650) {
+        return { deltaF: df2, vtlCm: 35000 / (2 * df2) };
+      }
+    }
+    return null;
+  }
+
+  // Analytic 2nd-order digital resonator gain in dB at frequency f (Iseli, Shuang & Alwan 2007)
+  function resonatorGainDb(freqHz, formantHz, bwHz, sampleRate) {
+    if (!formantHz || !bwHz) return 0;
+    var r = Math.exp(-Math.PI * bwHz / sampleRate);
+    var omegaF = (2 * Math.PI * formantHz) / sampleRate;
+    var omega = (2 * Math.PI * freqHz) / sampleRate;
+    // Numerator at DC: 1 - 2r cos(omegaF) + r^2
+    var num = 1 - 2 * r * Math.cos(omegaF) + r * r;
+    // Denominator at e^{j*omega}: 1 - 2r cos(omegaF) e^{-j*omega} + r^2 e^{-2j*omega}
+    var re = 1 - 2 * r * Math.cos(omegaF) * Math.cos(omega) + r * r * Math.cos(2 * omega);
+    var im = 2 * r * Math.cos(omegaF) * Math.sin(omega) - r * r * Math.sin(2 * omega);
+    var den = Math.sqrt(re * re + im * im);
+    return 20 * Math.log10(Math.max(num, 1e-6) / Math.max(den, 1e-6));
+  }
+
+  // Formant-corrected glottal vocal weight: H1*-H2* and H1*-A3*
+  function iseliGlottalWeight(windowedFrame, sampleRate, f0, formants) {
+    if (!f0 || f0 < 60 || f0 > 520) return null;
+    var spec = spectrumOf(windowedFrame);
+    var size = spec.size;
+    var binHz = sampleRate / size;
+
+    function harmonicPeakDb(targetHz, halfWidthHz) {
+      var lo = Math.max(1, Math.floor((targetHz - halfWidthHz) / binHz));
+      var hi = Math.min(size / 2 - 1, Math.ceil((targetHz + halfWidthHz) / binHz));
+      var bestPow = 0;
+      for (var k = lo; k <= hi; k++) {
+        var pw = spec.re[k] * spec.re[k] + spec.im[k] * spec.im[k];
+        if (pw > bestPow) bestPow = pw;
+      }
+      return bestPow > EPS ? 10 * Math.log10(bestPow) : null;
+    }
+
+    var tol = Math.max(16, f0 * 0.16);
+    var h1 = harmonicPeakDb(f0, tol);
+    var h2 = harmonicPeakDb(2 * f0, tol);
+    if (h1 === null || h2 === null) return null;
+
+    var f1 = formants && formants.f1 ? formants.f1 : null;
+    var b1 = formants && formants.b1 ? formants.b1 : 90;
+    var f2 = formants && formants.f2 ? formants.f2 : null;
+    var b2 = formants && formants.b2 ? formants.b2 : 120;
+    var f3 = formants && formants.f3 ? formants.f3 : 2700;
+    var b3 = formants && formants.b3 ? formants.b3 : 170;
+
+    var vtH1 = resonatorGainDb(f0, f1, b1, sampleRate) + resonatorGainDb(f0, f2, b2, sampleRate);
+    var vtH2 = resonatorGainDb(2 * f0, f1, b1, sampleRate) + resonatorGainDb(2 * f0, f2, b2, sampleRate);
+    var h1Star = h1 - vtH1;
+    var h2Star = h2 - vtH2;
+    var h1h2Star = clamp(h1Star - h2Star, -18, 28);
+
+    var a3 = harmonicPeakDb(f3, Math.max(140, f0 * 0.8));
+    var h1a3Star = null;
+    if (a3 !== null) {
+      var vtA3 = resonatorGainDb(f3, f1, b1, sampleRate) + resonatorGainDb(f3, f2, b2, sampleRate) + resonatorGainDb(f3, f3, b3, sampleRate);
+      h1a3Star = clamp(h1Star - (a3 - vtA3), -20, 55);
+    }
+
     return {
-      f1: f1 && f1 > 180 ? f1 : null,
-      f2: f2 && f2 > 500 ? f2 : null
+      h1h2Star: h1h2Star,
+      h1a3Star: h1a3Star
     };
+  }
+
+  // Raw cepstrum vector for 2D time-and-quefrency smoothed CPPS
+  function cepstralVector(frame) {
+    var spectrum = spectrumOf(frame);
+    var size = spectrum.size;
+    var half = size / 2;
+    var logMagnitude = new Float64Array(size);
+    for (var k = 0; k <= half; k++) {
+      var magnitude = Math.sqrt(spectrum.re[k] * spectrum.re[k] + spectrum.im[k] * spectrum.im[k]);
+      logMagnitude[k] = 20 * Math.log10(magnitude + 1e-6);
+    }
+    for (k = 1; k < half; k++) logMagnitude[size - k] = logMagnitude[k];
+    var im = new Float64Array(size);
+    fft(logMagnitude, im);
+    var cep = new Float64Array(half);
+    for (k = 0; k < half; k++) cep[k] = logMagnitude[k] / size;
+    return cep;
+  }
+
+  function compute2dCpps(cepFrames, sampleRate) {
+    if (!cepFrames || !cepFrames.length) return null;
+    var half = cepFrames[0].length;
+    var qMin = Math.max(2, Math.floor(sampleRate / 500));
+    var qMax = Math.min(Math.floor(sampleRate / 60), half - 3);
+    if (qMax <= qMin + 3) return null;
+
+    var T = cepFrames.length;
+    var tHalf = Math.min(2, Math.floor((T - 1) / 2)); // 5-frame time smooth (~80 ms)
+    var qHalf = 2; // 5-bin quefrency smooth
+    var peaks = [];
+
+    for (var t = 0; t < T; t++) {
+      var n = qMax - qMin + 1;
+      var smoothed = new Float64Array(n);
+      var sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (var q = qMin; q <= qMax; q++) {
+        var acc = 0, cnt = 0;
+        for (var dt = -tHalf; dt <= tHalf; dt++) {
+          var ti = t + dt;
+          if (ti < 0 || ti >= T) continue;
+          for (var dq = -qHalf; dq <= qHalf; dq++) {
+            var qi = q + dq;
+            if (qi < 0 || qi >= half) continue;
+            acc += cepFrames[ti][qi];
+            cnt++;
+          }
+        }
+        var y = acc / Math.max(1, cnt);
+        var x = q - qMin;
+        smoothed[x] = y;
+        sumX += x; sumY += y; sumXY += x * y; sumXX += x * x;
+      }
+      var den = n * sumXX - sumX * sumX;
+      var slope = Math.abs(den) > EPS ? (n * sumXY - sumX * sumY) / den : 0;
+      var intercept = (sumY - slope * sumX) / n;
+      var peak = -Infinity;
+      for (var xi = 0; xi < n; xi++) {
+        var diff = smoothed[xi] - (intercept + slope * xi);
+        if (diff > peak) peak = diff;
+      }
+      if (isFinite(peak)) peaks.push(clamp(peak, 0, 80));
+    }
+    return peaks.length ? median(peaks) : null;
   }
 
   function spectrumOf(frame) {
@@ -6450,20 +7179,25 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
     var cppsValues = [];
     var f1Values = [];
     var f2Values = [];
+    var f3Values = [];
     var centroidValues = [];
     var tiltValues = [];
     var sprValues = [];
     var alphaValues = [];
+    var h1h2Values = [];
+    var h1a3Values = [];
+    var cepFrames = [];
+    var vowelFramesMeta = [];
     var noiseAssumption = noiseFloor;
+    var vowelEnergyGate = Math.max(gate, peakLevel * 0.14);
 
     entries.forEach(function (entry) {
       if (entry.level < gate) return;
       var estimate = yin(entry.frame, ANALYSIS_SR, 60, 520);
       if (!estimate) return;
       var windowed = hann(entry.frame);
-      var shape = spectralShape(windowed, ANALYSIS_SR);
-      var formants = lpcFormants(entry.frame, ANALYSIS_SR);
-      var cpps = cepstralPeak(windowed, ANALYSIS_SR);
+      var shape = spectralShape(entry.frame, ANALYSIS_SR);
+      var cpps = cepstralPeak(entry.frame, ANALYSIS_SR);
       var hnr = 10 * Math.log10(Math.max(EPS, estimate.clarity) / Math.max(EPS, 1 - estimate.clarity));
 
       f0Values.push(estimate.f0);
@@ -6474,13 +7208,69 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
       clarityValues.push(estimate.clarity);
       hnrValues.push(clamp(hnr, -20, 60));
       if (cpps !== null) cppsValues.push(cpps);
-      if (formants && formants.f1) f1Values.push(formants.f1);
-      if (formants && formants.f2) f2Values.push(formants.f2);
+      cepFrames.push(cepstralVector(entry.frame));
       if (shape.centroid) centroidValues.push(shape.centroid);
       if (shape.tilt !== null) tiltValues.push(shape.tilt);
       if (shape.sprDb !== null) sprValues.push(shape.sprDb);
       if (shape.alphaRatio !== null) alphaValues.push(shape.alphaRatio);
+
+      // Gate formants & glottal weight to confident voiced vowel nuclei
+      if (estimate.clarity >= 0.50 && entry.level >= vowelEnergyGate) {
+        var maxFormant = estimate.f0 >= 165 ? 5500 : 5000;
+        var poles = burgFormantCandidates(entry.frame, ANALYSIS_SR, maxFormant);
+        vowelFramesMeta.push({ poles: poles, rawFrame: entry.frame, f0: estimate.f0, clarity: estimate.clarity });
+      }
     });
+
+    // Run Viterbi DP formant tracking across all vowel-nucleus frames,
+    // then fuse with Layer 2 INT8 Neural Estimator (inverse-variance Bayesian fusion)
+    var neuralModel = getBellNeural();
+    var neuralOqValues = [];
+    var snrApprox = 20 * Math.log10((median(voicedRms) || 0.01) / Math.max(0.0001, noiseAssumption));
+    var snrProxy = clamp((snrApprox - 8) / 32, 0, 1);
+    var trackedFormants = trackFormantsViterbi(vowelFramesMeta.map(function (m) { return m.poles; }));
+
+    var rawSpecSlices = [];
+    for (var vi = 0; vi < vowelFramesMeta.length; vi++) {
+      var tf = trackedFormants[vi];
+      var vf = vowelFramesMeta[vi];
+      var netPred = null;
+      var powSpec = null;
+      if (neuralModel && neuralModel.predictFromPowerSpec) {
+        powSpec = powerSpectrum1024(vf.rawFrame);
+        netPred = neuralModel.predictFromPowerSpec(powSpec, vf.f0, snrProxy);
+        if (netPred && isFinite(netPred.oq)) neuralOqValues.push(netPred.oq);
+      }
+      // Bayesian weight: Burg dominates when clean & F0<=245 Hz; Neural steps up on high F0 (>245 Hz) or noisy mics (<18 dB SNR)
+      var dspTrust = (vf.f0 <= 245 && snrApprox >= 18) ? 0.84 : (vf.f0 > 270 || snrApprox < 14 ? 0.42 : 0.62);
+      var fusedF1 = (tf && tf.f1) ? (netPred ? tf.f1 * dspTrust + netPred.f1 * (1 - dspTrust) : tf.f1) : (netPred ? netPred.f1 : null);
+      var fusedF2 = (tf && tf.f2) ? (netPred ? tf.f2 * dspTrust + netPred.f2 * (1 - dspTrust) : tf.f2) : (netPred ? netPred.f2 : null);
+      var fusedF3 = (tf && tf.f3) ? (netPred ? tf.f3 * dspTrust + netPred.f3 * (1 - dspTrust) : tf.f3) : (netPred ? netPred.f3 : null);
+
+      var fusedObj = tf ? { f1: fusedF1, f2: fusedF2, f3: fusedF3, b1: tf.b1, b2: tf.b2, b3: tf.b3 } : (netPred ? { f1: fusedF1, f2: fusedF2, f3: fusedF3, b1: 90, b2: 120, b3: 165 } : null);
+      if (fusedF1) f1Values.push(fusedF1);
+      if (fusedF2) f2Values.push(fusedF2);
+      if (fusedF3) f3Values.push(fusedF3);
+
+      var glot = iseliGlottalWeight(vf.rawFrame, ANALYSIS_SR, vf.f0, fusedObj);
+      var sliceW = 0.45;
+      if (glot) {
+        if (glot.h1h2Star !== null) {
+          h1h2Values.push(glot.h1h2Star);
+          sliceW = clamp((12 - glot.h1h2Star) / 16, 0, 1);
+        }
+        if (glot.h1a3Star !== null) h1a3Values.push(glot.h1a3Star);
+      }
+      var sPow = powSpec || powerSpectrum1024(vf.rawFrame);
+      rawSpecSlices.push({
+        bands: extract20LogBands(sPow, ANALYSIS_SR),
+        f1: fusedF1,
+        f2: fusedF2,
+        weight: sliceW,
+        clarity: vf.clarity || 0.7
+      });
+    }
+    var cpps2d = compute2dCpps(cepFrames, ANALYSIS_SR);
 
     var voicedFrames = f0Values.length;
     var totalFrames = entries.length;
@@ -6515,10 +7305,34 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
       ? ((vibrato && vibrato.vibExtCents > 60) ? 'vibrato' : 'soft')
       : null;
     var alphaRatio = median(alphaValues);
-    var weightNorm = alphaRatio !== null ? clamp((alphaRatio + 28) / 22, 0, 1) : null;
+    var h1h2Star = median(h1h2Values);
+    var h1a3Star = median(h1a3Values);
+    var medF1 = median(f1Values);
+    var medF2 = median(f2Values);
+    var medF3 = median(f3Values);
+    var vtlInfo = formantDispersionVtl(medF1, medF2, medF3);
+    var spectrogram3d = buildSpectrogram3d(rawSpecSlices, medF2);
+
+    // Formant-corrected vocal weight: lower H1*-H2* = heavier vocal fold closure,
+    // higher H1*-H2* = lighter open-quotient weight. Mic- and vowel-resilient!
+    var neuralOq = median(neuralOqValues);
+    var weightNorm = null;
+    if (h1h2Star !== null) {
+      var wH1H2 = clamp((12 - h1h2Star) / 16, 0, 1);
+      var wH1A3 = h1a3Star !== null ? clamp((30 - h1a3Star) / 28, 0, 1) : wH1H2;
+      var wAlpha = alphaRatio !== null ? clamp((alphaRatio + 28) / 22, 0, 1) : wH1H2;
+      var wNetOq = neuralOq !== null ? clamp((0.86 - neuralOq) / 0.50, 0, 1) : wH1H2;
+      weightNorm = clamp(wH1H2 * 0.48 + wNetOq * 0.24 + wH1A3 * 0.16 + wAlpha * 0.12, 0, 1);
+    } else if (neuralOq !== null) {
+      weightNorm = clamp((0.86 - neuralOq) / 0.50, 0, 1);
+    } else if (alphaRatio !== null) {
+      weightNorm = clamp((alphaRatio + 28) / 22, 0, 1);
+    }
+    var finalCpps = cpps2d !== null ? cpps2d : median(cppsValues);
 
     return {
-      method: 'offline-v2',
+      method: neuralModel ? 'offline-v4-hybrid' : 'offline-v3-burg',
+      neuralOq: neuralOq !== null ? Math.round(neuralOq * 1000) / 1000 : null,
       f0: f0 ? Math.round(f0 * 10) / 10 : null,
       f0P5: f0P5 ? Math.round(f0P5 * 10) / 10 : null,
       f0P95: f0P95 ? Math.round(f0P95 * 10) / 10 : null,
@@ -6526,7 +7340,12 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
       f2Lpc: median(f2Values) ? Math.round(median(f2Values)) : null,
       f2Centroid: median(centroidValues) ? Math.round(median(centroidValues)) : null,
       f2: median(f2Values) ? Math.round(median(f2Values)) : (median(centroidValues) ? Math.round(median(centroidValues)) : null),
-      cpps: median(cppsValues) !== null ? Math.round(median(cppsValues) * 10) / 10 : null,
+      f3: medF3 ? Math.round(medF3) : null,
+      deltaF: vtlInfo ? Math.round(vtlInfo.deltaF) : null,
+      vtlCm: vtlInfo ? Math.round(vtlInfo.vtlCm * 100) / 100 : null,
+      h1h2Star: h1h2Star !== null ? Math.round(h1h2Star * 10) / 10 : null,
+      h1a3Star: h1a3Star !== null ? Math.round(h1a3Star * 10) / 10 : null,
+      cpps: finalCpps !== null ? Math.round(finalCpps * 10) / 10 : null,
       cppsUsable: cppsUsable,
       cppsGate: cppsGate,
       hnr: median(hnrValues) !== null ? Math.round(median(hnrValues) * 10) / 10 : null,
@@ -6551,6 +7370,7 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
       vibPurity: vibrato ? vibrato.vibPurity : null,
       medianSplDb: isFinite(medianSpl) ? Math.round(medianSpl * 10) / 10 : null,
       noiseFloor: Math.round(noiseFloor * 100000) / 100000,
+      spectrogram3d: spectrogram3d,
       calibrated: !!opts.calibrated
     };
   }
@@ -6562,6 +7382,14 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
     yin: yin,
     pitch: pitch,
     levinson: levinson,
+    burgLpc: burgLpc,
+    polyRootsAberth: polyRootsAberth,
+    burgFormantCandidates: burgFormantCandidates,
+    trackFormantsViterbi: trackFormantsViterbi,
+    formantDispersionVtl: formantDispersionVtl,
+    iseliGlottalWeight: iseliGlottalWeight,
+    compute2dCpps: compute2dCpps,
+    lpcFormantsLegacy: lpcFormantsLegacy,
     lpcFormants: lpcFormants,
     cepstralPeak: cepstralPeak,
     spectralShape: spectralShape,
@@ -10547,103 +11375,127 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
     resonance_f2: {
       diagram: 'oral_space',
       caption: 'middle of tongue floats forward -> smaller room -> brighter vowel',
-      say: '[[resonance_f2|F2 resonance]] is literally just the size of the room inside your mouth, completely separate from musical [[pitch|pitch]].\n\nfloat a soft [[tongue_arch|tongue arch]] like a tiny *"eee"*. smaller room = brighter shimmer, zero throat squeeze. whisper "haw" then "hee" right now, hear that jump with zero pitch change? that\'s the whole trick.',
+      say: 'okay, my favorite trick in the whole field manual: [[resonance_f2|F2 resonance]] is just the size of the room inside your mouth, totally separate from musical [[pitch|pitch]].\n\ntry this right now for three seconds: whisper "haw" like a big sleepy sigh, then whisper "hee" like a tiny secret. hear how the air jumps brighter even though there is zero pitch in a whisper? that little shift in your [[tongue_arch|tongue arch]] is literally what changes how bright or dark your voice reads.',
       face: ':3'
     },
     oral_space: {
       diagram: 'oral_space',
       caption: 'tongue forward = bright pocket · jaw & back open = warm dark room',
-      say: 'your [[oral_space|oral space]] is the little acoustic chamber between your tongue and the roof of your mouth, basically a built-in synth filter.\n\nnudge your tongue forward a few millimeters and the filter opens bright. drop into a lazy [[yawn_space|yawn space]] and the room widens out warm and dark.',
+      say: 'your [[oral_space|oral space]] is basically a little handmade synth filter sitting between your tongue and the roof of your mouth.\n\nif you nudge the middle of your tongue forward a few millimeters, the chamber shrinks and sounds bright and close. if you drop your jaw into a lazy [[yawn_space|yawn space]], the room opens up warm and deep. tiny moves make huge differences here, so keep it lazy.',
       face: '✦'
     },
     tongue_arch: {
       diagram: 'oral_space',
       caption: 'tip relaxed behind bottom teeth · middle floats softly up',
-      say: 'a [[tongue_arch|tongue arch]] isn\'t flexing hard, it\'s letting the middle of your tongue float up toward the roof of your mouth while the tip chills behind your bottom teeth.\n\nfair warning: it\'s gonna feel *weirder* and slightly deeper inside your head because of [[skull_conduction|skull conduction]]. your bones are lying to you.',
+      say: 'a [[tongue_arch|tongue arch]] should feel like a sleepy cat stretching, never like you are biting down on a lemon. let the tip rest right behind your bottom teeth while the middle floats softly toward your upper molars.\n\nheads up though: the moment you do this right, your voice can sound weirdly *deeper* inside your own head because of [[skull_conduction|skull conduction]]. your cheekbones are notorious liars, trust the playback.',
       face: ':3'
     },
     vocal_weight: {
       diagram: 'vocal_folds',
       caption: 'thin fold edges = light & clear · thick press = heavy buzz',
-      say: '[[vocal_weight|vocal weight]] is how thickly your [[vocal_folds|vocal folds]] meet each time they vibrate. too much [[breath|breath]] shove on a stressed word makes them buzz heavy.\n\nand hey, if your [[pitch|pitch]] *dips* while you lighten up, don\'t spiral! that\'s just your muscles rewiring. give it a week or two; weight moves the needle way faster than chasing high notes.',
+      say: '[[vocal_weight|vocal weight]] is how thickly your [[vocal_folds|vocal folds]] slap together on each vibration. try a tiny 5-second slider: hum a heavy, buzzy "mmm" like you are annoyed, then let it thin out into a soft, easy "mmm" like you just saw a cute dog.\n\nif your [[pitch|pitch]] dips a little when you lighten up, please do not panic! that just means your throat is unlearning old habits. weight shifts how a voice reads way faster than straining for high notes.',
       face: 'o.o'
     },
     vocal_folds: {
       diagram: 'vocal_folds',
       caption: 'two tiny ribbons vibrating on easy airflow',
-      say: 'your [[vocal_folds|vocal folds]] are two tiny muscle ribbons inside your larynx. you can vibrate just their thin top edges (light, breezy) or press their full thickness together (rich, heavy).\n\nlearning to dial that thickness on purpose is half the art, way kinder to your throat than white-knuckling higher pitch.',
+      say: 'your [[vocal_folds|vocal folds]] are two tiny ribbons tucked inside your [[larynx|larynx]]. you can buzz just their thin top edges for a light, clear sound, or press their full thickness together for a rich, heavy rumble.\n\nlearning to slide that thickness on purpose is half of vocal control, and it is way kinder to your voice than forcing volume.',
       face: '✦'
+    },
+    larynx: {
+      diagram: 'oral_space',
+      caption: 'gentle float, never a throat squeeze',
+      say: 'your [[larynx|larynx]] is the little cartilage box holding your vocal folds. swallow once and feel it bob up, then catch the first tiny bit of a yawn and feel it float down.\n\nrule #1 in this parlor: we *never* muscle the larynx up or down by squeezing the neck. let the vowel shape ([[tongue_arch|tongue arch]] or [[yawn_space|yawn space]]) invite it gently, and stop if your neck feels tight.',
+      face: ':3c'
+    },
+    false_folds: {
+      diagram: 'vocal_folds',
+      caption: 'silent laugh opens the throat so nothing scratches',
+      say: 'the [[false_folds|false vocal folds]] sit right above your real ones. when you lift something heavy or get nervous, they clamp shut and make your voice feel scratchy or effortful.\n\nquick reset: do a completely silent, amused little laugh ("ha" with zero sound) or a tiny silent gasp of surprise. feel that cool, wide-open space in your throat? that is your false folds getting out of the way.',
+      face: ':3'
+    },
+    onset: {
+      diagram: 'vocal_folds',
+      caption: 'soft /h/ puff -> clean start without a throat click',
+      say: 'an [[onset|onset]] is just the first tenth of a second when a word starts. if you start with a hard little click in your throat, your [[vocal_weight|vocal weight]] tends to lock heavy for the whole sentence.\n\ntry sneaking a microscopic, quiet "h" in front of the first vowel (like fogging up a pair of glasses right into the word). smooth entry, zero scrape.',
+      face: ':3'
+    },
+    intonation: {
+      diagram: 'pitch_track',
+      caption: 'gentle 3-note melodic arc beats flat high pitch',
+      say: '[[intonation|intonation]] is the tiny melody your voice rides across a sentence. a completely flat high pitch actually sounds stiffer and more tiring than a slightly lower pitch with easy, natural lift on the words you care about.\n\nexperiment: say "oh, really?" like you are genuinely curious, letting the last syllable float lightly upward instead of pushing louder.',
+      face: '♪'
     },
     pitch: {
       diagram: 'pitch_track',
       caption: 'F0 in Hz -> the musical note, only one slice of the voice',
-      say: '[[pitch|pitch]] (F0) is the fundamental note your [[vocal_folds|vocal folds]] vibrate at, measured in Hz.\n\nit\'s the first thing everyone obsesses over, and honestly the easiest thing to over-focus on. [[resonance_f2|resonance]] and [[vocal_weight|vocal weight]] carry way more of how a voice reads than pitch alone.',
+      say: '[[pitch|pitch]] (F0) is the fundamental note your [[vocal_folds|vocal folds]] vibrate at, measured in Hz.\n\neveryone gets hung up on pitch first because it is the easiest number to stare at, but honestly? [[resonance_f2|resonance]] and [[vocal_weight|vocal weight]] do way more of the heavy lifting. a relaxed voice in a comfortable pitch pocket always beats a strained high note.',
       face: '♪'
     },
     pitch_floor: {
       diagram: 'pitch_track',
       caption: 'save one quiet pocket of air for the last two words',
-      say: 'your [[pitch_floor|pitch floor]] is the lowest note your voice settles onto at the end of a thought. it usually crashes when your [[breath|breath]] runs dry early and your folds go slack.\n\nsave one lazy pocket of air for the last two words, trace a level line in the air while saying them so you land where *you* meant to.',
+      say: 'your [[pitch_floor|pitch floor]] is the lowest note you land on at the end of a phrase. most of the time it drops only because your [[breath|breath]] runs empty on the last two words and your folds go slack.\n\nkeep one lazy little pocket of air in reserve for the end of the sentence, and picture your last word landing on a flat tabletop instead of falling off a ledge.',
       face: ':3'
     },
     dark_resonance: {
       diagram: 'dark_space',
       caption: 'first 10% of a silent yawn -> roomy back space',
-      say: 'darker [[dark_resonance|resonance]] comes from roomy [[yawn_space|yawn space]], never pushing down on your throat.\n\ncatch the very first 10% of a silent yawn, jaw heavy, back of your mouth wide, then let an *"oh"* fall right out of that open room.',
+      say: 'darker [[dark_resonance|resonance]] comes from roomy [[yawn_space|yawn space]], never from pressing down on your throat.\n\ntry this: catch just the first 10% of a silent yawn so your jaw feels heavy and the back of your mouth feels wide, then let a lazy "oh" roll right out of that open room.',
       face: ':3'
     },
     yawn_space: {
       diagram: 'dark_space',
       caption: 'soft palate lifts + larynx floats gently down · zero force',
-      say: '[[yawn_space|yawn space]] is that cozy stretch right before an actual yawn hits. the back of your mouth opens wide and your larynx floats down on its own.\n\ndon\'t force a giant cartoon yawn, just the first tiny 10% sigh gives you instant warmth with zero tension.',
+      say: '[[yawn_space|yawn space]] is that cozy stretch right before a real yawn hits. the back of your mouth opens wide and your [[larynx|larynx]] floats down all by itself.\n\nskip the giant cartoon yawn, just the first tiny 10% sigh gives you instant warmth with zero neck strain.',
       face: ':3c'
     },
     breath: {
       diagram: 'pitch_track',
-      caption: 'steady gentle ribbon of air · not a blast, not empty',
-      say: 'good [[breath|breath]] support is way gentler than choir teachers make it sound. imagine silently fogging up glasses on a cold window, warm, steady, zero shove.\n\nblasting extra air slams [[vocal_weight|vocal weight]] heavy; running empty makes your [[pitch_floor|pitch floor]] fall off a cliff.',
+      caption: 'steady gentle ribbon of air · warm and unhurried',
+      say: 'good [[breath|breath]] support is way lazier than choir teachers make it sound. imagine quietly fogging up a cold windowpane, warm, steady, and totally unhurried.\n\nshoving extra air slams your [[vocal_weight|vocal weight]] heavy, while running empty makes your [[pitch_floor|pitch floor]] tumble at the end of a line.',
       face: ':3'
     },
     skull_conduction: {
       diagram: 'skull_lie',
       caption: 'bone conduction exaggerates bass inside your own ears',
-      say: '[[skull_conduction|skull conduction]] is the single biggest psyop in voice training. your cheekbones pipe bass straight into your inner ear, so weirdly, your voice can *feel deeper* inside your head right when it finally lands bright and clear in the room.\n\ntrust the monitor and room playback over whatever your skull is telling you at 2am.',
+      say: '[[skull_conduction|skull conduction]] is honestly the biggest prank your own anatomy plays on you. your cheekbones pipe bass straight into your inner ear, so your voice can *feel* weirdly hollow or deeper in your head at the exact moment it sounds bright and clear in the room.\n\ntrust the room playback over whatever your skull is whispering at 2am.',
       face: 'o.o'
     },
     sovt: {
       diagram: 'oral_space',
       caption: 'semi-occluded tract -> gentle back-pressure cushions the folds',
-      say: '[[sovt|SOVT]] (semi-occluded vocal tract) means narrowing the front of your mouth, like a soft *"vvv"*, *"zzz"*, hum, or lip trill.\n\nthat little bit of back-pressure acts like shock absorbers for your [[vocal_folds|vocal folds]], letting them vibrate cleanly on way less effort. greatest warm-up hack ever invented.',
+      say: '[[sovt|SOVT]] (semi-occluded vocal tract) means narrowing the front of your mouth, like a soft "vvv", "zzz", lip trill, or humming through a tiny coffee straw.\n\nthat gentle back-pressure acts like little shock absorbers for your [[vocal_folds|vocal folds]], resetting tired muscles in thirty seconds flat. genuinely the best warm-up hack in voice science.',
       face: ':3'
     },
     ring: {
       diagram: 'spectrum',
-      caption: '2–4 kHz forward cluster -> carries without throat push',
-      say: '[[ring|ring]] is that crisp 2–4 kHz acoustic shimmer you feel buzzing right behind your top teeth.\n\nit\'s how you project across a loud cafe or sing over a band without slamming [[vocal_weight|vocal weight]]. bright focus, relaxed throat, never a nasal squeeze.',
+      caption: '2-4 kHz forward cluster -> carries without throat push',
+      say: '[[ring|ring]] is that crisp 2 to 4 kHz acoustic shimmer you feel buzzing right behind your top teeth.\n\nit lets your voice carry across a loud cafe without slamming [[vocal_weight|vocal weight]] or shouting. think bright focus in the front of the face, relaxed throat underneath.',
       face: '♪'
     },
     messa: {
       diagram: 'vocal_folds',
       caption: 'soft -> full -> soft on one pitch · pure weight control',
-      say: '[[messa|messa di voce]] is the classic weight slider: swelling one steady note from whisper-light to full and tapering cleanly back down without grabbing.\n\nit\'s basically isolating the [[vocal_weight|vocal weight]] fader on your mixing board so you can place it wherever you want in real speech or song.',
+      say: '[[messa|messa di voce]] is the ultimate vocal weight slider: take one steady note, swell from whisper-light to full, and glide cleanly back down without grabbing.\n\nit isolates the [[vocal_weight|vocal weight]] fader on your mixing board so you can dial in whatever texture you want in speech or song.',
       face: '✦'
     },
     passaggio: {
       diagram: 'pitch_track',
       caption: 'narrow the vowel slightly as pitch climbs -> smooth turn',
-      say: 'the [[passaggio|passaggio]] (or vowel bridge) is the acoustic crossroads where your voice wants to shift gears.\n\ninstead of shoving heavy chest weight uphill until it cracks, let the vowel narrow a hair and let your [[vocal_folds|vocal folds]] thin out. smooth turn, zero drama.',
+      say: 'the [[passaggio|passaggio]] is the little acoustic bridge where your voice wants to shift gears.\n\ninstead of shoving heavy chest weight uphill until it flips, let the vowel narrow just a hair and let your [[vocal_folds|vocal folds]] thin out. smooth turn, zero drama.',
       face: '♪'
     },
     vibrato: {
       diagram: 'pitch_track',
-      caption: 'natural 5–7 Hz release · straight tone is never a flaw',
-      say: '[[vibrato|vibrato]] is a relaxed 5–7 Hz shimmer that shows up when [[breath|breath]] and laryngeal muscles are balanced, you release into it, you never shake your jaw to fake it.\n\nand if your tone stays straight and clear? totally fine. straight tone is a stylistic choice, never a flaw.',
+      caption: 'natural 5-7 Hz release · straight tone is totally fine too',
+      say: '[[vibrato|vibrato]] is a relaxed 5 to 7 Hz shimmer that shows up when [[breath|breath]] and throat muscles are balanced. you release into it, you never wiggle your jaw to fake it.\n\nand if your tone stays straight and steady? totally valid. straight tone is a real stylistic choice.',
       face: '♪'
     },
     carryover: {
       diagram: 'path_stone',
       caption: 'from practice line -> real rooms & spontaneous speech',
-      say: '[[carryover|carryover]] is where a practice habit turns into *your* everyday voice, holding your pocket across punctuation, unscripted thoughts, and real conversations.\n\nfive relaxed minutes of real sentences beats an hour of staring at a pitch graph every single time.',
+      say: '[[carryover|carryover]] is where a practice habit turns into *your* everyday voice across real sentences, punctuation, and off-the-cuff thoughts.\n\nfive relaxed minutes of real sentences beats an hour of staring at a pitch graph every single time, and nobody is "broken" if it takes patience. muscle memory just moves on its own clock.',
       face: ':3c'
     },
 
@@ -16443,7 +17295,7 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
 
   const waveRibbon = new THREE.Group();
   waveRibbon.visible = false;
-  roomGroup.add(waveRibbon);
+  camera.add(waveRibbon);
   let waveSegments = [];
   let wavePlayhead = null;
 
@@ -16471,143 +17323,213 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
     WAVE_BED_LOG_HZ[y] = Math.log(80 * Math.pow(6000 / 80, 1 - y / 95));
   }
 
-  function buildWaveformRibbon(wordsData, realBars = null) {
+
+  function highlightBreakdownWord(target) {
+    if (!waveSegments || !waveSegments.length) return;
+    const norm = typeof target === 'string' ? target.toLowerCase().replace(/[^a-z'-]/g, '') : null;
+    waveSegments.forEach((seg, idx) => {
+      const segWord = String((seg.data && seg.data.word) || '').toLowerCase().replace(/[^a-z'-]/g, '');
+      const match = (target !== null && target !== undefined) && (
+        (typeof target === 'number' && idx === target) ||
+        (norm && segWord === norm)
+      );
+      if (seg.mat && seg.mat.color) seg.mat.color.setHex(match ? 0xf9e2af : seg.baseHex);
+      if (seg.bead && seg.bead.material && seg.bead.material.color) seg.bead.material.color.setHex(match ? 0xf9e2af : seg.beadBaseHex);
+      if (seg.bars && seg.bars[0]) seg.bars[0].scale.set(match ? 1.18 : 1.0, match ? 1.08 : 1.0, match ? 1.18 : 1.0);
+      if (seg.hoverPill) seg.hoverPill.visible = !!match;
+    });
+  }
+
+  function makeDataLabelSprite(text, color, bg, scaleH) {
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d');
+    const fontPx = 30;
+    ctx.font = `700 ${fontPx}px "Courier New", monospace`;
+    const tw = Math.ceil(ctx.measureText(text).width);
+    c.width = Math.max(64, tw + 24);
+    c.height = 46;
+    ctx.font = `700 ${fontPx}px "Courier New", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (bg) {
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 4, c.width, c.height - 8);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(1.5, 5.5, c.width - 3, c.height - 11);
+    }
+    ctx.fillStyle = color;
+    ctx.fillText(text, c.width / 2, c.height / 2 + 1);
+    const tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, toneMapped: false });
+    const sp = new THREE.Sprite(mat);
+    const h = scaleH || 0.11;
+    sp.scale.set(h * (c.width / c.height), h, 1);
+    sp.renderOrder = 12;
+    return sp;
+  }
+
+  function buildWaveformRibbon(wordsData, realBars = null, spectrogram3d = null) {
     disposeObject3D(waveRibbon);
     waveSegments = [];
 
-    const totalW = 2.46;
-    const step = totalW / wordsData.length;
-    const barsPerWord = 6;
+    // Console-flush 3D Per-Word Histogram (NO back panel, NO floating box):
+    // Sprouts directly off the top edge of the speech console during post-take breakdown.
+    //   - Column HEIGHT    = Resonance / Brightness (F2 relative to pocket)
+    //   - Column THICKNESS = Vocal Weight (slim = light/breezy, wide = heavy/pressed)
+    //   - Gold Thread/Bead = Pitch contour (F0 melody across words)
+    //   - Mint Guide Line  = Target comfort pocket
+    //   - Coral Highlight  = Real stress point with 1-word cause tag (HEAVY / DARK / LOW)
+    const count = Math.max(1, wordsData.length);
+    const totalW = Math.min(3.15, Math.max(1.85, count * 0.56));
+    const step = totalW / count;
+    const maxColH = 0.54;
+
     const f2s = wordsData.map((wd) => wd.f2 || 1800).sort((a, b) => a - b);
     const medianF2 = f2s[Math.floor(f2s.length / 2)] || 1800;
 
-    const spine = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.007, 0.007, totalW + 0.16, 6),
-      flatMat(0xd9a3d2, { emissive: 0xd9a3d2, emissiveIntensity: 0.5, transparent: true, opacity: 0.6 })
-    );
-    spine.rotation.z = Math.PI / 2;
-    waveRibbon.add(spine);
+    const histGroup = new THREE.Group();
+    histGroup.position.set(0, 0, 0);
 
-    // The pulled-out spectrum: a soft spectral bed behind the word bars, built
-    // from the take's own f0/F2 bands. This is the spectrogram information the
-    // old top strip used to carry, now sitting inside the 3D breakdown.
-    const bedCanvas = document.createElement('canvas');
-    bedCanvas.width = 512;
-    bedCanvas.height = 96;
-    const bedCtx = bedCanvas.getContext('2d');
-    const bedImg = bedCtx.createImageData(512, 96);
-    const total = wordsData.length;
-    for (let x = 0; x < 512; x++) {
-      const wordIdx = Math.min(total - 1, Math.floor((x / 512) * total));
-      const wd = wordsData[wordIdx] || {};
-      const f0 = wd.f0 || 190;
-      const f2 = wd.f2 || 1900;
-      const bands = [
-        [Math.log(Math.max(40, f0)), 0.95],
-        [Math.log(Math.max(80, f0 * 2)), 0.55],
-        [Math.log(Math.max(300, f2)), 0.82],
-        [Math.log(Math.max(600, f2 * 2.1)), 0.34]
-      ];
-      for (let y = 0; y < 96; y++) {
-        const logHz = WAVE_BED_LOG_HZ[y];
-        let e = 0;
-        for (let b = 0; b < 4; b++) {
-          const d = logHz - bands[b][0];
-          const g = Math.exp(-(d * d) / 0.011) * bands[b][1];
-          if (g > e) e = g;
-        }
-        const grain = 0.62 + (((x * 37 + y * 17) ^ (x * y)) & 15) / 26;
-        const v = Math.max(0, Math.min(1, e * grain * 1.15));
-        const i = (y * 512 + x) * 4;
-        bedImg.data[i] = Math.round(22 + v * 232);
-        bedImg.data[i + 1] = Math.round(8 + v * 112);
-        bedImg.data[i + 2] = Math.round(38 + v * 194);
-        bedImg.data[i + 3] = Math.round(v * 178);
-      }
-    }
-    bedCtx.putImageData(bedImg, 0, 0);
-    const bedTex = new THREE.CanvasTexture(bedCanvas);
-    bedTex.magFilter = THREE.NearestFilter;
-    bedTex.minFilter = THREE.LinearFilter;
-    bedTex.generateMipmaps = false;
-    const bed = new THREE.Mesh(
-      new THREE.PlaneGeometry(totalW, 0.52),
-      new THREE.MeshBasicMaterial({
-        map: bedTex,
-        transparent: true,
-        opacity: 0.72,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        toneMapped: false
-      })
+    // Subtle baseline rail sitting flush with the top rim of the speech console
+    const rail = new THREE.Mesh(
+      new THREE.BoxGeometry(totalW + 0.14, 0.014, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0xcba6f7, transparent: true, opacity: 0.55, toneMapped: false })
     );
-    bed.position.set(0, 0.03, -0.055);
-    waveRibbon.add(bed);
+    rail.position.set(0, 0, 0);
+    histGroup.add(rail);
 
-    const contourPts = [];
+    // Single whisper-thin horizontal mint target guide line (no heavy grid or backdrop)
+    const targetY = maxColH * 0.62;
+    histGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-totalW / 2 - 0.04, targetY, -0.02),
+        new THREE.Vector3(totalW / 2 + 0.04, targetY, -0.02)
+      ]),
+      new THREE.LineBasicMaterial({ color: 0x94e2d5, transparent: true, opacity: 0.45 })
+    ));
+
+    const pitchPts = [];
+    const beadGeo = new THREE.SphereGeometry(0.028, 8, 8);
+    const stressBeadGeo = new THREE.OctahedronGeometry(0.038, 0);
+
     wordsData.forEach((wd, idx) => {
+      const seg = new THREE.Group();
       const cx = -totalW / 2 + step * (idx + 0.5);
-      const normF0 = Math.max(-1, Math.min(1, ((wd.f0 || 180) - 180) / 80));
-      contourPts.push(new THREE.Vector3(cx, 0.24 + normF0 * 0.08, 0.04));
+      seg.position.x = cx;
+
+      const weight = Math.max(0.20, Math.min(0.92, wd.weight || 0.45));
+      const f2 = wd.f2 || medianF2;
+      const f0 = wd.f0 || 190;
+      const isStress = !!wd.flat || weight >= 0.66;
+
+      // Height = Resonance / Oral-space brightness (normalized 0.24..1.0)
+      const brightNorm = Math.max(0.24, Math.min(1.0, 0.58 + (f2 - 1750) / 1450));
+      const colH = maxColH * brightNorm;
+
+      // Thickness = Vocal Weight (sleek 0.065 when light -> hefty 0.19 when heavy)
+      const colW = Math.min(step * 0.62, 0.065 + weight * 0.135);
+      const colD = 0.075 + weight * 0.06;
+
+      // Vivid unlit saturated pastel colors (never washed white under studio key light!)
+      const colHex = isStress
+        ? 0xf38ba8
+        : (brightNorm >= 0.62 ? 0x5fe0cf : 0xa486e8);
+
+      const colMat = new THREE.MeshBasicMaterial({
+        color: colHex,
+        transparent: true,
+        opacity: 0.92,
+        toneMapped: false
+      });
+
+      // Main 3D histogram column rising upward from y = 0 (flush with console top!)
+      const colMesh = new THREE.Mesh(new THREE.BoxGeometry(colW, colH, colD), colMat);
+      colMesh.position.set(0, colH / 2 + 0.008, 0);
+      seg.add(colMesh);
+
+      // Subtle wireframe edge highlight so the 3D column reads crisp against Bell's parlor
+      const colEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(colW, colH, colD)),
+        new THREE.LineBasicMaterial({ color: isStress ? 0xffc6d6 : 0xf5e0dc, transparent: true, opacity: 0.55 })
+      );
+      colEdges.position.copy(colMesh.position);
+      seg.add(colEdges);
+
+      // Pitch contour bead floating cleanly above the column (F0 melody arc)
+      const pitchNorm = Math.max(0.15, Math.min(1.05, 0.55 + (f0 - 190) / 120));
+      const beadY = Math.max(colH + 0.075, maxColH * pitchNorm + 0.06);
+      pitchPts.push(new THREE.Vector3(cx, beadY, 0.04));
+
+      const bead = new THREE.Mesh(
+        isStress ? stressBeadGeo : beadGeo,
+        new THREE.MeshBasicMaterial({ color: isStress ? 0xf38ba8 : 0xf9e2af, toneMapped: false })
+      );
+      bead.position.set(0, beadY, 0.04);
+      seg.add(bead);
+
+      // Clean word label tucked directly along the front bottom edge of the column (flush with console!)
+      const wordText = String(wd.word || '').slice(0, 11);
+      const wordLabel = makeDataLabelSprite(
+        wordText,
+        isStress ? '#f38ba8' : '#f5e0dc',
+        isStress ? 'rgba(42, 14, 28, 0.92)' : 'rgba(17, 11, 31, 0.88)',
+        0.105
+      );
+      wordLabel.position.set(0, 0.065, colD / 2 + 0.05);
+      seg.add(wordLabel);
+
+      // 1-word cognitive cause tag ONLY on stressed words (HEAVY / DARK / LOW)
+      if (isStress) {
+        let tag = 'STRESS';
+        if (weight >= 0.65) tag = 'HEAVY';
+        else if (f2 < medianF2 - 180) tag = 'DARK';
+        else if (f0 < 175 && app.trackId === 'fem') tag = 'LOW';
+        const badge = makeDataLabelSprite(`! ${tag}`, '#f38ba8', 'rgba(38, 12, 24, 0.94)', 0.095);
+        badge.position.set(0, beadY + 0.095, 0.05);
+        seg.add(badge);
+      }
+
+      // Clickable word hit-box so tapping any histogram column plays that word & updates Bell's note
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(step * 0.90, maxColH + 0.25, 0.30), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.set(0, maxColH / 2, 0);
+      hit.userData = { wordIdx: idx };
+      seg.add(hit);
+
+      // Crisp hover/selected acoustic readout pill (hidden until moused over via dialogue or 3D bar!)
+      const detailParts = [`${Math.round(f0)}Hz`, `F2 ${Math.round(f2)}`];
+      if (isStress) detailParts.push(weight >= 0.65 ? 'HEAVY' : (f2 < medianF2 - 180 ? 'DARK' : 'LOW'));
+      const hoverPill = makeDataLabelSprite(detailParts.join(' · '), '#f9e2af', 'rgba(24, 16, 38, 0.96)', 0.105);
+      hoverPill.position.set(0, beadY + (isStress ? 0.205 : 0.115), 0.08);
+      hoverPill.visible = false;
+      seg.add(hoverPill);
+
+      waveSegments.push({
+        group: seg, hit, bars: [colMesh], mat: colMat, baseHex: colHex,
+        bead, beadBaseHex: isStress ? 0xf38ba8 : 0xf9e2af,
+        hoverPill, data: wd, x: cx, width: step * 0.84
+      });
+      histGroup.add(seg);
     });
-    if (contourPts.length >= 2) {
-      const contourGeo = new THREE.BufferGeometry().setFromPoints(contourPts);
-      waveRibbon.add(new THREE.Line(
-        contourGeo,
+
+    // Whisper-thin gold pitch trajectory thread connecting the word beads
+    if (pitchPts.length >= 2) {
+      histGroup.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pitchPts),
         new THREE.LineBasicMaterial({ color: 0xf9e2af, transparent: true, opacity: 0.85 })
       ));
     }
 
-    wavePlayhead = createAsciiSprite('▼', '#f9e2af', 0.16);
+    wavePlayhead = createAsciiSprite('▼', '#f9e2af', 0.13);
     wavePlayhead.visible = false;
-    waveRibbon.add(wavePlayhead);
+    histGroup.add(wavePlayhead);
 
-    wordsData.forEach((wd, idx) => {
-      const seg = new THREE.Group();
-      seg.position.x = -totalW / 2 + step * (idx + 0.5);
-
-      // Bar thickness carries vocal weight. Colour carries F2 drift relative
-      // to the take's own median, so a dark word is a smaller mouth room, not
-      // a bad word. Flagged words keep their exclamation mark.
-      const weight = Math.max(0.2, Math.min(0.85, wd.weight || 0.45));
-      const f2n = Math.max(0, Math.min(1, 0.5 + (((wd.f2 || medianF2) - medianF2) / 900)));
-      const col = new THREE.Color(0x5a4a92).lerp(new THREE.Color(0x79d8d2), f2n);
-      const bMat = flatMat(col.getHex(), { emissive: col.getHex(), emissiveIntensity: 0.42 + f2n * 0.20, roughness: 0.28, transparent: true, opacity: 0.95 });
-      bMat.toneMapped = false;
-      const barMeshes = [];
-      const thickness = 0.012 + weight * 0.034;
-
-      for (let b = 0; b < barsPerWord; b++) {
-        const u = (b + 0.5) / barsPerWord;
-        const globalBarIdx = idx * barsPerWord + b;
-        let baseH;
-        if (realBars && realBars[globalBarIdx] !== undefined) {
-          baseH = 0.08 + realBars[globalBarIdx] * 0.36;
-        } else {
-          const syll = Math.abs(Math.sin(u * Math.PI * (wd.word.length > 5 ? 2 : 1)));
-          baseH = 0.08 + syll * (0.20 + (wd.weight || 0.4) * 0.22) + ((idx * 7 + b * 5) % 5) * 0.015;
-        }
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(thickness, baseH, thickness), bMat);
-        bar.position.x = (u - 0.5) * (step * 0.82);
-        bar.userData.baseH = baseH;
-        bar.userData.u = u;
-        bar.userData.weight = weight;
-        seg.add(bar);
-        barMeshes.push(bar);
-      }
-
-      if (wd.flat) {
-        const flag = createAsciiSprite('!', '#f38ba8', 0.15);
-        flag.position.set(0, 0.28, 0.02);
-        seg.add(flag);
-      }
-
-      const hit = new THREE.Mesh(new THREE.BoxGeometry(step * 0.90, 0.92, 0.18), new THREE.MeshBasicMaterial({ visible: false }));
-      hit.userData = { wordIdx: idx };
-      seg.add(hit);
-      waveSegments.push({ group: seg, hit, bars: barMeshes, mat: bMat, data: wd, x: seg.position.x, width: step * 0.84 });
-      waveRibbon.add(seg);
-    });
+    waveRibbon.add(histGroup);
+    // Anchored flush along the top rim of the speech console in camera space (y = -0.235, z = -2.48)!
+    waveRibbon.position.set(0.0, -0.258, -2.48);
+    waveRibbon.scale.setScalar(0.32);
   }
 
   /* =========================================================================
@@ -16616,6 +17538,43 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
   const speechBubble = document.getElementById('speechBubble');
   const nameplateGlyph = document.getElementById('nameplateGlyph');
   const speechText = document.getElementById('speechText');
+  if (speechText) {
+    speechText.addEventListener('mouseover', (e) => {
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (wr) { wr.classList.add('active'); highlightBreakdownWord(wr.textContent); }
+    });
+    speechText.addEventListener('mouseout', (e) => {
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (wr) { wr.classList.remove('active'); highlightBreakdownWord(null); }
+    });
+    speechText.addEventListener('click', (e) => {
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (!wr) return;
+      e.stopPropagation();
+      const norm = wr.textContent.toLowerCase().replace(/[^a-z'-]/g, '');
+      const idx = waveSegments.findIndex((s) => String((s.data && s.data.word) || '').toLowerCase().replace(/[^a-z'-]/g, '') === norm);
+      if (idx >= 0 && app.wordResults && app.wordResults[idx]) {
+        highlightBreakdownWord(idx);
+        inspectWord(idx);
+        AudioEngine.playWordSlice(app.wordResults[idx], idx, app.wordResults.length);
+      }
+    });
+    speechText.addEventListener('focusin', (e) => {
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (wr) { wr.classList.add('active'); highlightBreakdownWord(wr.textContent); }
+    });
+    speechText.addEventListener('focusout', (e) => {
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (wr) { wr.classList.remove('active'); highlightBreakdownWord(null); }
+    });
+    speechText.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (!wr) return;
+      e.preventDefault();
+      wr.click();
+    });
+  }
   const bubbleSketch = document.getElementById('bubbleSketch');
   const speechActions = document.getElementById('speechActions');
   const practiceCard = document.getElementById('practiceCard');
@@ -18249,6 +19208,38 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
   }
 
 
+
+  /* Acoustic-aware somatic scaffolding: turns Layer 1+2 measurements (VTL, H1*-H2*, F2, F0)
+     into one concrete, in-character physical hint without adding any new UI panels. */
+  function bellAcousticHint(ac, trackId) {
+    if (!ac) return '';
+    const bits = [];
+    if (trackId === 'fem') {
+      if (ac.weightNorm !== null && ac.weightNorm >= 0.62) {
+        bits.push('your folds pressed a little thick there, try sneaking a tiny silent "h" [[onset|onset]] onto the first word so [[vocal_weight|weight]] stays breezy.');
+      } else if (ac.vtlCm !== null && ac.vtlCm >= 16.0) {
+        bits.push(`your vocal tract opened wide (~${ac.vtlCm} cm), float a lazy [[tongue_arch|tongue arch]] like a tiny "eee" without pushing pitch.`);
+      } else if (ac.f2 !== null && ac.f2 >= 1850 && ac.weightNorm !== null && ac.weightNorm <= 0.45) {
+        bits.push(`nice bright room (${ac.f2} hz) and light weight, notice how little effort that actually took.`);
+      }
+    } else if (trackId === 'masc') {
+      if (ac.vtlCm !== null && ac.vtlCm <= 15.2) {
+        bits.push(`your mouth space stayed a bit compact (~${ac.vtlCm} cm), catch the first 10% of a silent [[yawn_space|yawn space]] to warm it up.`);
+      } else if (ac.weightNorm !== null && ac.weightNorm <= 0.32) {
+        bits.push('that came out super airy, let a little more grounded [[vocal_weight|vocal weight]] settle in on a relaxed exhale.');
+      } else if (ac.vtlCm !== null && ac.vtlCm >= 16.2) {
+        bits.push(`solid open room (~${ac.vtlCm} cm), that warmth came from space rather than throat push.`);
+      }
+    } else if (trackId === 'nb') {
+      if (ac.weightNorm !== null && ac.weightNorm >= 0.68) {
+        bits.push('weight leaned a touch heavy, try a quick silent-laugh [[false_folds|false fold]] release and take it 10% softer.');
+      } else if (ac.f2 !== null && ac.vtlCm !== null) {
+        bits.push(`balanced room (~${ac.vtlCm} cm, F2 ${ac.f2} hz), right in that flexible middle pocket.`);
+      }
+    }
+    return bits.length ? '\n\n' + bits[0] : '';
+  }
+
   /* Persistent per-word struggle memory (zero extra UI chrome) */
   const WordMemory = {
     list() {
@@ -19369,6 +20360,7 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
       if (!isDemo && AudioVault && AudioEngine.recordedAudioBuf) {
         AudioVault.copyFromAudioBuffer(AudioEngine.recordedAudioBuf);
       }
+      app.lastSpectrogram3d = acoustics && acoustics.spectrogram3d ? acoustics.spectrogram3d : null;
       app.takes.push(take);
       app.lastTakeIndex = app.takes.length - 1;
       app.profile.takes = app.takes.slice(-BellData.MAX_TAKES);
@@ -19395,7 +20387,7 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
     AudioEngine.playSpellCast();
     speak(isDemo
       ? 'sample take - jotting the imaginary numbers in chalk. nothing is being written into the real ledger...'
-      : 'hang on - jotting your numbers into my field manual and checking your [[resonance_f2|F2 resonance]] & [[vocal_weight|vocal weight]]...',
+      : 'hang on, squinting at your waveform and jotting [[resonance_f2|resonance]], [[vocal_weight|weight]], and tract size into my field manual...',
     [], { face: '✦', glyph: '✎' });
 
     setTimeout(() => {
@@ -19408,12 +20400,12 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
       // the PCM and encoded chunks now instead of waiting for the next take.
       AudioEngine.recordedAudioBuf = null;
       AudioEngine.recordedChunks = [];
-      buildWaveformRibbon(app.wordResults, realBars);
+      buildWaveformRibbon(app.wordResults, realBars, isDemo ? null : app.lastSpectrogram3d);
       waveRibbon.visible = true;
       AudioEngine.playPullOut();
       speak(isDemo
         ? 'and here\'s the sample wave - just a demo wave, nothing saved to your log.'
-        : 'ooh, caught a spot - yanking your wave right out of the monitor!!',
+        : 'ooh, spotted something interesting! pulling your wave right out of the monitor for a closer look...',
       [], { face: isDemo ? ':3' : '>_<', glyph: '✦' });
 
       setTimeout(() => {
@@ -19786,14 +20778,17 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
 
     const prefix = app.takeIsDemo ? 'sample run, nothing saved. ' : '';
     if (wd.flat) {
-      speak(prefix + (wd.cue || 'this word drifted out of the pocket.'), actions, { face: ':3' });
+      const lastAc = app.takes.length ? app.takes[app.takes.length - 1].acoustics : null;
+      const hintLine = bellAcousticHint(lastAc, app.trackId);
+      const peakCue = !app.takeIsDemo && app.lastSpectrogram3d ? `see that coral peak on **"${wd.word}"** on the 3D relief? ` : '';
+      speak(prefix + peakCue + (wd.cue || 'this word drifted out of the pocket.') + hintLine, actions, { face: ':3' });
     } else {
       app.reactEmote = 'happy';
       app.reactTimer = 1.1;
       spawnBellBurst(['✦', '♪'], '#94e2d5', 4);
       const clearedList = (app.lastWordMemoryEvent && app.lastWordMemoryEvent.cleared) || [];
       const clearedBit = clearedList.includes(WordMemory.cleanWord(wd.word)) ? ` you smoothed out "${wd.word}" cleanly after it fought you earlier.` : '';
-      speak(`${prefix}**"${wd.word}"** landed right in the sweet spot (${wd.f0} hz)!${clearedBit}\nremember how effortless your [[oral_space|oral space]] felt on that word.`, actions, { face: ':3c' });
+      speak(`${prefix}{{word-ref|${wd.word}}} landed right in the sweet spot (${wd.f0} hz)!${clearedBit}\nremember how effortless your [[oral_space|oral space]] felt on that word.`, actions, { face: ':3c' });
     }
   }
 
@@ -19971,8 +20966,8 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
   let lastMs = performance.now();
   // Bell now pulls the take directly out of her own face-screen.
   const crtOrigin = new THREE.Vector3(0.16, 2.52, 0.20);
-  const waveCenter = new THREE.Vector3(0.02, 2.02, 0.92);
-  const WAVE_SCALE = 0.38;
+  const waveCenter = new THREE.Vector3(0.0, -0.258, -2.48);
+  const WAVE_SCALE = 0.32;
 
 
   function dialogueFrameRect() {

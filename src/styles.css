@@ -3653,3 +3653,25 @@ body.in-studio .console-dock .practice-card::before { font-size: 18px; padding: 
   position: static !important;
   transform: none !important;
 }
+
+/* Color discipline: non-clickable bold stays same text color; star-eye yellow highlights interactive take words */
+.speech-text strong,
+body.in-studio .speech-text strong,
+body.in-studio .console-dock .speech-text strong {
+  color: inherit !important;
+  font-weight: 700;
+}
+.speech-text .word-ref {
+  color: #f9e2af !important;
+  font-weight: 700;
+  border-bottom: 1px dashed rgba(249, 226, 175, 0.72);
+  padding: 0 2px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, text-shadow 0.14s ease;
+}
+.speech-text .word-ref:hover,
+.speech-text .word-ref.active {
+  background: rgba(249, 226, 175, 0.18);
+  text-shadow: 0 0 8px rgba(249, 226, 175, 0.65);
+  border-bottom-style: solid;
+}

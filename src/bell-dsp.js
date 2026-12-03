@@ -32,6 +32,88 @@
   'use strict';
 
   var EPS = 1e-12;
+  function getBellNeural() {
+    if (typeof self !== 'undefined' && self.BellNeural) return self.BellNeural;
+    if (typeof window !== 'undefined' && window.BellNeural) return window.BellNeural;
+    if (typeof require === 'function') {
+      try { return require('./bell-neural.js'); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+
+  // Real-data 3D spectrogram surface builder (32 time cols x 20 log-Hz rows, 120..4500 Hz)
+  // plus per-slice tracked F1, F2, and acoustic stress score (heavy weight / clarity dip / F2 drift).
+  function buildSpectrogram3d(rawSlices, medF2) {
+    if (!rawSlices || !rawSlices.length) return null;
+    var COLS = 32;
+    var ROWS = 20;
+    var grid = new Array(COLS * ROWS);
+    var f1Track = new Array(COLS);
+    var f2Track = new Array(COLS);
+    var stressTrack = new Array(COLS);
+    var n = rawSlices.length;
+    var refF2 = medF2 || 1750;
+
+    for (var c = 0; c < COLS; c++) {
+      var pos = n === 1 ? 0 : (c / (COLS - 1)) * (n - 1);
+      var i0 = Math.floor(pos);
+      var i1 = Math.min(n - 1, i0 + 1);
+      var frac = pos - i0;
+      var s0 = rawSlices[i0];
+      var s1 = rawSlices[i1];
+      for (var r = 0; r < ROWS; r++) {
+        var v = s0.bands[r] * (1 - frac) + s1.bands[r] * frac;
+        grid[c * ROWS + r] = Math.round(clamp(v, 0, 1) * 1000) / 1000;
+      }
+      f1Track[c] = s0.f1 && s1.f1 ? Math.round(s0.f1 * (1 - frac) + s1.f1 * frac) : (s0.f1 || s1.f1 || null);
+      f2Track[c] = s0.f2 && s1.f2 ? Math.round(s0.f2 * (1 - frac) + s1.f2 * frac) : (s0.f2 || s1.f2 || null);
+      var wEst = (s0.weight * (1 - frac) + s1.weight * frac);
+      var clEst = (s0.clarity * (1 - frac) + s1.clarity * frac);
+      var f2Drop = f2Track[c] ? clamp((refF2 - f2Track[c]) / 650, 0, 1) : 0;
+      var wStress = clamp((wEst - 0.58) / 0.34, 0, 1);
+      var clStress = clamp((0.68 - clEst) / 0.35, 0, 1);
+      var st = clamp(wStress * 0.50 + f2Drop * 0.30 + clStress * 0.20, 0, 1);
+      stressTrack[c] = Math.round(st * 1000) / 1000;
+    }
+    return { cols: COLS, rows: ROWS, fMin: 120, fMax: 4500, grid: grid, f1Track: f1Track, f2Track: f2Track, stressTrack: stressTrack };
+  }
+
+  function extract20LogBands(powerSpec, sampleRate) {
+    var ROWS = 20;
+    var fMin = 120, fMax = 4500;
+    var binHz = sampleRate / ((powerSpec.length - 1) * 2);
+    var bands = new Float32Array(ROWS);
+    var maxDb = -120;
+    var rawDb = new Float32Array(ROWS);
+    for (var r = 0; r < ROWS; r++) {
+      var fa = fMin * Math.pow(fMax / fMin, r / ROWS);
+      var fb = fMin * Math.pow(fMax / fMin, (r + 1) / ROWS);
+      var k0 = Math.max(1, Math.floor(fa / binHz));
+      var k1 = Math.min(powerSpec.length - 1, Math.max(k0, Math.ceil(fb / binHz)));
+      var sum = 0;
+      for (var k = k0; k <= k1; k++) sum += powerSpec[k];
+      var db = 10 * Math.log10(sum / Math.max(1, k1 - k0 + 1) + 1e-10);
+      rawDb[r] = db;
+      if (db > maxDb) maxDb = db;
+    }
+    // Dynamic 42 dB range relative to slice peak so formants stand out cleanly in 3D relief
+    for (r = 0; r < ROWS; r++) {
+      bands[r] = clamp((rawDb[r] - (maxDb - 42)) / 42, 0, 1);
+    }
+    return bands;
+  }
+
+  function powerSpectrum1024(windowedFrame) {
+    var spec = spectrumOf(windowedFrame);
+    var half = spec.size / 2;
+    var pow = new Float64Array(half + 1);
+    for (var k = 0; k <= half; k++) {
+      pow[k] = spec.re[k] * spec.re[k] + spec.im[k] * spec.im[k];
+    }
+    return pow;
+  }
+
   var ANALYSIS_SR = 16000;
   var FRAME_SIZE = 640; // 40 ms at 16 kHz
   var HOP_SIZE = 320;
@@ -318,14 +400,22 @@
     return a;
   }
 
-  function lpcFormants(frame, sampleRate) {
+  /* =========================================================================
+   * LAYER 1: PRAAT-GRADE ACOUSTIC ENGINE (v1.3.0, offline-v3)
+   *   1. Burg LPC (order 12 at 11 kHz) -> Aberth-Ehrlich complex root solver
+   *   2. Viterbi dynamic-programming formant tracker (F1, F2, F3) on vowel nuclei
+   *   3. Formant Dispersion (Delta-F) & estimated Vocal Tract Length (VTL cm)
+   *   4. Iseli-Shuang-Alwan formant-corrected glottal weight (H1*-H2*, H1*-A3*)
+   *   5. True 2D time-and-quefrency smoothed CPPS
+   * ========================================================================= */
+
+  function lpcFormantsLegacy(frame, sampleRate) {
     if (!frame || frame.length < 256) return null;
     var order = 14;
     var pre = new Float64Array(frame.length);
     pre[0] = frame[0];
     for (var i = 1; i < frame.length; i++) pre[i] = frame[i] - 0.97 * frame[i - 1];
     var windowed = hann(pre);
-
     var autocorrelation = new Float64Array(order + 1);
     for (var lag = 0; lag <= order; lag++) {
       var sum = 0;
@@ -333,29 +423,22 @@
       autocorrelation[lag] = sum;
     }
     if (!(autocorrelation[0] > EPS)) return null;
-
     var coefficients = levinson(autocorrelation, order);
     if (!coefficients) return null;
-
     var bins = 256;
     var spectrum = new Float64Array(bins + 1);
     for (var bin = 0; bin <= bins; bin++) {
       var omega = (Math.PI * bin) / bins;
-      var re = 0;
-      var im = 0;
+      var re = 0, im = 0;
       for (var p = 0; p <= order; p++) {
         re += coefficients[p] * Math.cos(omega * p);
         im -= coefficients[p] * Math.sin(omega * p);
       }
-      var magnitude = Math.sqrt(re * re + im * im);
-      spectrum[bin] = 20 * Math.log10(Math.max(magnitude, 1e-6));
+      spectrum[bin] = 20 * Math.log10(Math.max(Math.sqrt(re * re + im * im), 1e-6));
     }
-
-    // Smooth enough to avoid window ripple, not enough to erase a formant.
     var smooth = new Float64Array(bins + 1);
     for (bin = 0; bin <= bins; bin++) {
-      var total = 0;
-      var count = 0;
+      var total = 0, count = 0;
       for (var offset = -2; offset <= 2; offset++) {
         var at = bin + offset;
         if (at < 0 || at > bins) continue;
@@ -364,32 +447,493 @@
       }
       smooth[bin] = total / Math.max(1, count);
     }
-
     function findPeak(lowHz, highHz) {
       var low = Math.max(2, Math.floor((lowHz / (sampleRate / 2)) * bins));
       var high = Math.min(bins - 2, Math.ceil((highHz / (sampleRate / 2)) * bins));
-      var bestBin = -1;
-      var bestScore = -Infinity;
+      var bestBin = -1, bestScore = -Infinity;
       for (var b = low; b <= high; b++) {
         if (smooth[b] < smooth[b - 1] || smooth[b] < smooth[b + 1]) continue;
-        var prominence = smooth[b] - Math.min(smooth[b - 2], smooth[b + 2]);
-        var score = smooth[b] + prominence * 0.55;
-        if (score > bestScore) {
-          bestScore = score;
-          bestBin = b;
-        }
+        var prom = smooth[b] - Math.min(smooth[b - 2], smooth[b + 2]);
+        var sc = smooth[b] + prom * 0.55;
+        if (sc > bestScore) { bestScore = sc; bestBin = b; }
       }
-      if (bestBin < 0) return null;
-      return (bestBin / bins) * (sampleRate / 2);
+      return bestBin < 0 ? null : (bestBin / bins) * (sampleRate / 2);
     }
-
     var f1 = findPeak(250, 1100);
     var f2 = findPeak(850, 3300);
     if (f1 && f2 && f2 < f1 + 240) f2 = findPeak(f1 + 240, 3300);
+    return { f1: f1 && f1 > 180 ? f1 : null, f2: f2 && f2 > 500 ? f2 : null };
+  }
+
+  function burgLpc(x, order) {
+    var n = x.length;
+    if (n <= order + 2) return null;
+    var ef = new Float64Array(n);
+    var eb = new Float64Array(n);
+    for (var i = 0; i < n; i++) { ef[i] = x[i]; eb[i] = x[i]; }
+    var a = new Float64Array(order + 1);
+    var aPrev = new Float64Array(order + 1);
+    a[0] = 1;
+    for (var m = 1; m <= order; m++) {
+      var num = 0;
+      var den = 0;
+      for (i = m; i < n; i++) {
+        num += ef[i] * eb[i - 1];
+        den += ef[i] * ef[i] + eb[i - 1] * eb[i - 1];
+      }
+      if (!(den > EPS)) break;
+      var k = -2 * num / den;
+      k = clamp(k, -0.9995, 0.9995);
+      for (i = 0; i < m; i++) aPrev[i] = a[i];
+      a[m] = k;
+      for (i = 1; i < m; i++) a[i] = aPrev[i] + k * aPrev[m - i];
+      for (i = n - 1; i >= m; i--) {
+        var fOld = ef[i];
+        var bOld = eb[i - 1];
+        ef[i] = fOld + k * bOld;
+        eb[i] = bOld + k * fOld;
+      }
+    }
+    return a;
+  }
+
+  // Aberth-Ehrlich simultaneous complex root finder for A(z) = sum_{k=0}^p a[k] z^{p-k}
+  function polyRootsAberth(coeffs) {
+    var deg = coeffs.length - 1;
+    while (deg > 0 && Math.abs(coeffs[deg]) < 1e-14) deg--;
+    if (deg < 2) return [];
+    var c = new Float64Array(deg + 1);
+    var lead = coeffs[0];
+    if (Math.abs(lead) < 1e-14) return [];
+    for (var i = 0; i <= deg; i++) c[i] = coeffs[i] / lead;
+
+    // Initial roots on a slightly asymmetric circle inside unit disk
+    var zr = new Float64Array(deg);
+    var zi = new Float64Array(deg);
+    for (i = 0; i < deg; i++) {
+      var ang = (2 * Math.PI * i) / deg + 0.137;
+      var rad = 0.85 + 0.05 * (i % 3);
+      zr[i] = rad * Math.cos(ang);
+      zi[i] = rad * Math.sin(ang);
+    }
+
+    for (var iter = 0; iter < 55; iter++) {
+      var maxStep = 0;
+      for (i = 0; i < deg; i++) {
+        var xr = zr[i], xi = zi[i];
+        // Horner evaluation of P(z) and P'(z)
+        var pr = c[0], pi = 0;
+        var dr = 0, di = 0;
+        for (var k = 1; k <= deg; k++) {
+          var ndr = dr * xr - di * xi + pr;
+          var ndi = dr * xi + di * xr + pi;
+          dr = ndr; di = ndi;
+          var npr = pr * xr - pi * xi + c[k];
+          var npi = pr * xi + pi * xr;
+          pr = npr; pi = npi;
+        }
+        var dMag2 = dr * dr + di * di;
+        if (dMag2 < 1e-24) continue;
+        // w = P(z) / P'(z)
+        var wr = (pr * dr + pi * di) / dMag2;
+        var wi = (pi * dr - pr * di) / dMag2;
+
+        // s = sum_{j != i} 1 / (z_i - z_j)
+        var sr = 0, si = 0;
+        for (var j = 0; j < deg; j++) {
+          if (j === i) continue;
+          var rx = xr - zr[j];
+          var ry = xi - zi[j];
+          var r2 = rx * rx + ry * ry;
+          if (r2 < 1e-24) continue;
+          sr += rx / r2;
+          si -= ry / r2;
+        }
+        // denom = 1 - w * s
+        var qr = 1 - (wr * sr - wi * si);
+        var qi = -(wr * si + wi * sr);
+        var q2 = qr * qr + qi * qi;
+        if (q2 < 1e-24) continue;
+        var stepR = (wr * qr + wi * qi) / q2;
+        var stepI = (wi * qr - wr * qi) / q2;
+        zr[i] -= stepR;
+        zi[i] -= stepI;
+        var stepMag = Math.sqrt(stepR * stepR + stepI * stepI);
+        if (stepMag > maxStep) maxStep = stepMag;
+      }
+      if (maxStep < 1e-9) break;
+    }
+
+    var roots = [];
+    for (i = 0; i < deg; i++) {
+      if (zi[i] > 1e-6) {
+        var r = Math.sqrt(zr[i] * zr[i] + zi[i] * zi[i]);
+        if (r > 0.35 && r < 0.9999) {
+          roots.push({ re: zr[i], im: zi[i], r: r });
+        }
+      }
+    }
+    return roots;
+  }
+
+  function downsampleLowpass(frame, fromSr, toSr) {
+    if (fromSr <= toSr + 50) return { data: frame, sr: fromSr };
+    // Simple 9-tap windowed-sinc anti-aliasing FIR before linear decimation
+    var cutoff = (toSr * 0.45) / fromSr;
+    var half = 4;
+    var kernel = new Float64Array(half * 2 + 1);
+    var kSum = 0;
+    for (var k = -half; k <= half; k++) {
+      var sinc = k === 0 ? 2 * cutoff : Math.sin(2 * Math.PI * cutoff * k) / (Math.PI * k);
+      var win = 0.54 + 0.46 * Math.cos((Math.PI * k) / half);
+      kernel[k + half] = sinc * win;
+      kSum += kernel[k + half];
+    }
+    for (k = 0; k < kernel.length; k++) kernel[k] /= kSum;
+
+    var filtered = new Float64Array(frame.length);
+    for (var i = 0; i < frame.length; i++) {
+      var acc = 0;
+      for (k = -half; k <= half; k++) {
+        var idx = clamp(i + k, 0, frame.length - 1);
+        acc += frame[idx] * kernel[k + half];
+      }
+      filtered[i] = acc;
+    }
+    var ratio = fromSr / toSr;
+    var outLen = Math.max(64, Math.floor(frame.length / ratio));
+    var out = new Float64Array(outLen);
+    for (i = 0; i < outLen; i++) {
+      var pos = i * ratio;
+      var lo = Math.floor(pos);
+      var hi = Math.min(filtered.length - 1, lo + 1);
+      var frac = pos - lo;
+      out[i] = filtered[lo] * (1 - frac) + filtered[hi] * frac;
+    }
+    return { data: out, sr: toSr };
+  }
+
+  function burgFormantCandidates(frame, sampleRate, maxFormantHz) {
+    if (!frame || frame.length < 200) return [];
+    var targetSr = Math.min(sampleRate, (maxFormantHz || 5500) * 2);
+    var ds = downsampleLowpass(frame, sampleRate, targetSr);
+    var x = ds.data;
+    var sr = ds.sr;
+    var pre = new Float64Array(x.length);
+    var alpha = Math.exp(-2 * Math.PI * 50 / sr);
+    pre[0] = x[0];
+    for (var i = 1; i < x.length; i++) pre[i] = x[i] - alpha * x[i - 1];
+    // Gaussian-like window (Praat uses Gaussian; Hann is close and zero-sidelobe)
+    var windowed = hann(pre);
+    var order = 12;
+    var a = burgLpc(windowed, order);
+    if (!a) return [];
+    var roots = polyRootsAberth(a);
+    var poles = [];
+    for (i = 0; i < roots.length; i++) {
+      var freq = (sr / (2 * Math.PI)) * Math.atan2(roots[i].im, roots[i].re);
+      var bw = -(sr / Math.PI) * Math.log(roots[i].r);
+      if (freq >= 180 && freq <= (sr * 0.47) && bw > 10 && bw <= 650) {
+        poles.push({ freq: freq, bw: bw });
+      }
+    }
+    poles.sort(function (u, v) { return u.freq - v.freq; });
+    return poles;
+  }
+
+  function pickFrameFormants(poles) {
+    if (!poles || !poles.length) return null;
+    // Build plausible (F1, F2, F3) triplets from sorted narrow-bandwidth poles
+    var f1 = null, f2 = null, f3 = null;
+    var b1 = 90, b2 = 120, b3 = 160;
+    var p1List = poles.filter(function (p) { return p.freq >= 200 && p.freq <= 1150; });
+    var p2List = poles.filter(function (p) { return p.freq >= 650 && p.freq <= 3150; });
+    var p3List = poles.filter(function (p) { return p.freq >= 1750 && p.freq <= 4400; });
+
+    if (p1List.length) {
+      // Prefer lowest narrow pole in F1 band
+      p1List.sort(function (a, b) { return (a.bw * 0.35 + a.freq * 0.15) - (b.bw * 0.35 + b.freq * 0.15); });
+      f1 = p1List[0].freq; b1 = p1List[0].bw;
+    }
+    if (p2List.length) {
+      var validP2 = p2List.filter(function (p) { return !f1 || p.freq >= f1 + 200; });
+      if (validP2.length) {
+        // Prefer narrowest/lowest pole above F1 + 200 Hz
+        validP2.sort(function (a, b) { return (a.freq + a.bw * 1.4) - (b.freq + b.bw * 1.4); });
+        f2 = validP2[0].freq; b2 = validP2[0].bw;
+      }
+    }
+    if (p3List.length) {
+      var validP3 = p3List.filter(function (p) { return !f2 || p.freq >= f2 + 250; });
+      if (validP3.length) {
+        validP3.sort(function (a, b) { return (a.freq + a.bw * 1.1) - (b.freq + b.bw * 1.1); });
+        f3 = validP3[0].freq; b3 = validP3[0].bw;
+      }
+    }
+    if (!f1 && !f2) return null;
+    return { f1: f1, f2: f2, f3: f3, b1: b1, b2: b2, b3: b3, poles: poles };
+  }
+
+  function lpcFormants(frame, sampleRate, maxFormantHz) {
+    var poles = burgFormantCandidates(frame, sampleRate, maxFormantHz || 5500);
+    return pickFrameFormants(poles);
+  }
+
+  // Viterbi dynamic-programming formant tracker across voiced vowel-nucleus frames
+  function trackFormantsViterbi(poleFrames) {
+    if (!poleFrames || !poleFrames.length) return [];
+    // Generate candidate (F1, F2, F3) states per frame
+    var stateLists = poleFrames.map(function (poles) {
+      var states = [];
+      if (poles && poles.length >= 2) {
+        for (var i = 0; i < poles.length; i++) {
+          if (poles[i].freq < 200 || poles[i].freq > 1150) continue;
+          for (var j = i + 1; j < poles.length; j++) {
+            if (poles[j].freq < poles[i].freq + 200 || poles[j].freq > 3150) continue;
+            var matched3 = false;
+            for (var k = j + 1; k < poles.length; k++) {
+              if (poles[k].freq < poles[j].freq + 250 || poles[k].freq > 4400) continue;
+              states.push({
+                f1: poles[i].freq, b1: poles[i].bw,
+                f2: poles[j].freq, b2: poles[j].bw,
+                f3: poles[k].freq, b3: poles[k].bw
+              });
+              matched3 = true;
+            }
+            if (!matched3) {
+              states.push({
+                f1: poles[i].freq, b1: poles[i].bw,
+                f2: poles[j].freq, b2: poles[j].bw,
+                f3: null, b3: 180
+              });
+            }
+          }
+        }
+      }
+      if (!states.length) {
+        var fallback = pickFrameFormants(poles);
+        if (fallback && fallback.f1 && fallback.f2) {
+          states.push(fallback);
+        }
+      }
+      return states;
+    });
+
+    function emitCost(s) {
+      // Gentle physical priors + bandwidth penalty (narrower poles = cleaner resonances)
+      var c = Math.pow((s.f1 - 560) / 360, 2) * 0.45
+            + Math.pow((s.f2 - 1650) / 780, 2) * 0.35
+            + (s.b1 / 420) * 0.55 + (s.b2 / 480) * 0.55;
+      if (s.f3) {
+        c += Math.pow((s.f3 - 2750) / 700, 2) * 0.30 + (s.b3 / 550) * 0.35;
+      } else {
+        c += 0.4;
+      }
+      return c;
+    }
+
+    function transCost(a, b) {
+      var d1 = (a.f1 - b.f1) / 140;
+      var d2 = (a.f2 - b.f2) / 260;
+      var d3 = (a.f3 && b.f3) ? (a.f3 - b.f3) / 320 : 0.3;
+      return d1 * d1 + d2 * d2 + d3 * d3 * 0.6;
+    }
+
+    var T = stateLists.length;
+    var dp = new Array(T);
+    var back = new Array(T);
+    var lastValidIdx = -1;
+
+    for (var t = 0; t < T; t++) {
+      var curr = stateLists[t];
+      if (!curr.length) { dp[t] = null; back[t] = null; continue; }
+      dp[t] = new Float64Array(curr.length);
+      back[t] = new Int32Array(curr.length);
+      if (lastValidIdx < 0) {
+        for (var s = 0; s < curr.length; s++) {
+          dp[t][s] = emitCost(curr[s]);
+          back[t][s] = -1;
+        }
+      } else {
+        var prev = stateLists[lastValidIdx];
+        var gapScale = 1 / Math.max(1, t - lastValidIdx);
+        for (s = 0; s < curr.length; s++) {
+          var best = Infinity;
+          var bestP = 0;
+          var ec = emitCost(curr[s]);
+          for (var p = 0; p < prev.length; p++) {
+            var cand = dp[lastValidIdx][p] + transCost(prev[p], curr[s]) * gapScale + ec;
+            if (cand < best) { best = cand; bestP = p; }
+          }
+          dp[t][s] = best;
+          back[t][s] = bestP;
+        }
+      }
+      lastValidIdx = t;
+    }
+
+    var tracked = new Array(T).fill(null);
+    if (lastValidIdx < 0) return tracked;
+    var bestFinal = 0;
+    for (var sIdx = 1; sIdx < dp[lastValidIdx].length; sIdx++) {
+      if (dp[lastValidIdx][sIdx] < dp[lastValidIdx][bestFinal]) bestFinal = sIdx;
+    }
+    var curState = bestFinal;
+    for (t = lastValidIdx; t >= 0; t--) {
+      if (!dp[t]) continue;
+      tracked[t] = stateLists[t][curState];
+      curState = back[t][curState];
+      if (curState < 0) break;
+    }
+    return tracked;
+  }
+
+  // Reby & McComb / Fitch vocal-tract formant dispersion (Delta-F) & VTL (cm)
+  function formantDispersionVtl(f1, f2, f3) {
+    var nums = [];
+    if (f1 && f2 && f3) {
+      // Least-squares fit of F_i = (i - 0.5) * DeltaF for i = 1, 2, 3
+      // sum((i-0.5)*F_i) / sum((i-0.5)^2) where weights are 0.5, 1.5, 2.5 (sum sq = 8.75)
+      var df = (0.5 * f1 + 1.5 * f2 + 2.5 * f3) / 8.75;
+      if (df > 650 && df < 1650) {
+        return { deltaF: df, vtlCm: 35000 / (2 * df) };
+      }
+    }
+    if (f1 && f2) {
+      var df2 = (0.5 * f1 + 1.5 * f2) / 2.5;
+      if (df2 > 650 && df2 < 1650) {
+        return { deltaF: df2, vtlCm: 35000 / (2 * df2) };
+      }
+    }
+    return null;
+  }
+
+  // Analytic 2nd-order digital resonator gain in dB at frequency f (Iseli, Shuang & Alwan 2007)
+  function resonatorGainDb(freqHz, formantHz, bwHz, sampleRate) {
+    if (!formantHz || !bwHz) return 0;
+    var r = Math.exp(-Math.PI * bwHz / sampleRate);
+    var omegaF = (2 * Math.PI * formantHz) / sampleRate;
+    var omega = (2 * Math.PI * freqHz) / sampleRate;
+    // Numerator at DC: 1 - 2r cos(omegaF) + r^2
+    var num = 1 - 2 * r * Math.cos(omegaF) + r * r;
+    // Denominator at e^{j*omega}: 1 - 2r cos(omegaF) e^{-j*omega} + r^2 e^{-2j*omega}
+    var re = 1 - 2 * r * Math.cos(omegaF) * Math.cos(omega) + r * r * Math.cos(2 * omega);
+    var im = 2 * r * Math.cos(omegaF) * Math.sin(omega) - r * r * Math.sin(2 * omega);
+    var den = Math.sqrt(re * re + im * im);
+    return 20 * Math.log10(Math.max(num, 1e-6) / Math.max(den, 1e-6));
+  }
+
+  // Formant-corrected glottal vocal weight: H1*-H2* and H1*-A3*
+  function iseliGlottalWeight(windowedFrame, sampleRate, f0, formants) {
+    if (!f0 || f0 < 60 || f0 > 520) return null;
+    var spec = spectrumOf(windowedFrame);
+    var size = spec.size;
+    var binHz = sampleRate / size;
+
+    function harmonicPeakDb(targetHz, halfWidthHz) {
+      var lo = Math.max(1, Math.floor((targetHz - halfWidthHz) / binHz));
+      var hi = Math.min(size / 2 - 1, Math.ceil((targetHz + halfWidthHz) / binHz));
+      var bestPow = 0;
+      for (var k = lo; k <= hi; k++) {
+        var pw = spec.re[k] * spec.re[k] + spec.im[k] * spec.im[k];
+        if (pw > bestPow) bestPow = pw;
+      }
+      return bestPow > EPS ? 10 * Math.log10(bestPow) : null;
+    }
+
+    var tol = Math.max(16, f0 * 0.16);
+    var h1 = harmonicPeakDb(f0, tol);
+    var h2 = harmonicPeakDb(2 * f0, tol);
+    if (h1 === null || h2 === null) return null;
+
+    var f1 = formants && formants.f1 ? formants.f1 : null;
+    var b1 = formants && formants.b1 ? formants.b1 : 90;
+    var f2 = formants && formants.f2 ? formants.f2 : null;
+    var b2 = formants && formants.b2 ? formants.b2 : 120;
+    var f3 = formants && formants.f3 ? formants.f3 : 2700;
+    var b3 = formants && formants.b3 ? formants.b3 : 170;
+
+    var vtH1 = resonatorGainDb(f0, f1, b1, sampleRate) + resonatorGainDb(f0, f2, b2, sampleRate);
+    var vtH2 = resonatorGainDb(2 * f0, f1, b1, sampleRate) + resonatorGainDb(2 * f0, f2, b2, sampleRate);
+    var h1Star = h1 - vtH1;
+    var h2Star = h2 - vtH2;
+    var h1h2Star = clamp(h1Star - h2Star, -18, 28);
+
+    var a3 = harmonicPeakDb(f3, Math.max(140, f0 * 0.8));
+    var h1a3Star = null;
+    if (a3 !== null) {
+      var vtA3 = resonatorGainDb(f3, f1, b1, sampleRate) + resonatorGainDb(f3, f2, b2, sampleRate) + resonatorGainDb(f3, f3, b3, sampleRate);
+      h1a3Star = clamp(h1Star - (a3 - vtA3), -20, 55);
+    }
+
     return {
-      f1: f1 && f1 > 180 ? f1 : null,
-      f2: f2 && f2 > 500 ? f2 : null
+      h1h2Star: h1h2Star,
+      h1a3Star: h1a3Star
     };
+  }
+
+  // Raw cepstrum vector for 2D time-and-quefrency smoothed CPPS
+  function cepstralVector(frame) {
+    var spectrum = spectrumOf(frame);
+    var size = spectrum.size;
+    var half = size / 2;
+    var logMagnitude = new Float64Array(size);
+    for (var k = 0; k <= half; k++) {
+      var magnitude = Math.sqrt(spectrum.re[k] * spectrum.re[k] + spectrum.im[k] * spectrum.im[k]);
+      logMagnitude[k] = 20 * Math.log10(magnitude + 1e-6);
+    }
+    for (k = 1; k < half; k++) logMagnitude[size - k] = logMagnitude[k];
+    var im = new Float64Array(size);
+    fft(logMagnitude, im);
+    var cep = new Float64Array(half);
+    for (k = 0; k < half; k++) cep[k] = logMagnitude[k] / size;
+    return cep;
+  }
+
+  function compute2dCpps(cepFrames, sampleRate) {
+    if (!cepFrames || !cepFrames.length) return null;
+    var half = cepFrames[0].length;
+    var qMin = Math.max(2, Math.floor(sampleRate / 500));
+    var qMax = Math.min(Math.floor(sampleRate / 60), half - 3);
+    if (qMax <= qMin + 3) return null;
+
+    var T = cepFrames.length;
+    var tHalf = Math.min(2, Math.floor((T - 1) / 2)); // 5-frame time smooth (~80 ms)
+    var qHalf = 2; // 5-bin quefrency smooth
+    var peaks = [];
+
+    for (var t = 0; t < T; t++) {
+      var n = qMax - qMin + 1;
+      var smoothed = new Float64Array(n);
+      var sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (var q = qMin; q <= qMax; q++) {
+        var acc = 0, cnt = 0;
+        for (var dt = -tHalf; dt <= tHalf; dt++) {
+          var ti = t + dt;
+          if (ti < 0 || ti >= T) continue;
+          for (var dq = -qHalf; dq <= qHalf; dq++) {
+            var qi = q + dq;
+            if (qi < 0 || qi >= half) continue;
+            acc += cepFrames[ti][qi];
+            cnt++;
+          }
+        }
+        var y = acc / Math.max(1, cnt);
+        var x = q - qMin;
+        smoothed[x] = y;
+        sumX += x; sumY += y; sumXY += x * y; sumXX += x * x;
+      }
+      var den = n * sumXX - sumX * sumX;
+      var slope = Math.abs(den) > EPS ? (n * sumXY - sumX * sumY) / den : 0;
+      var intercept = (sumY - slope * sumX) / n;
+      var peak = -Infinity;
+      for (var xi = 0; xi < n; xi++) {
+        var diff = smoothed[xi] - (intercept + slope * xi);
+        if (diff > peak) peak = diff;
+      }
+      if (isFinite(peak)) peaks.push(clamp(peak, 0, 80));
+    }
+    return peaks.length ? median(peaks) : null;
   }
 
   function spectrumOf(frame) {
@@ -787,20 +1331,25 @@
     var cppsValues = [];
     var f1Values = [];
     var f2Values = [];
+    var f3Values = [];
     var centroidValues = [];
     var tiltValues = [];
     var sprValues = [];
     var alphaValues = [];
+    var h1h2Values = [];
+    var h1a3Values = [];
+    var cepFrames = [];
+    var vowelFramesMeta = [];
     var noiseAssumption = noiseFloor;
+    var vowelEnergyGate = Math.max(gate, peakLevel * 0.14);
 
     entries.forEach(function (entry) {
       if (entry.level < gate) return;
       var estimate = yin(entry.frame, ANALYSIS_SR, 60, 520);
       if (!estimate) return;
       var windowed = hann(entry.frame);
-      var shape = spectralShape(windowed, ANALYSIS_SR);
-      var formants = lpcFormants(entry.frame, ANALYSIS_SR);
-      var cpps = cepstralPeak(windowed, ANALYSIS_SR);
+      var shape = spectralShape(entry.frame, ANALYSIS_SR);
+      var cpps = cepstralPeak(entry.frame, ANALYSIS_SR);
       var hnr = 10 * Math.log10(Math.max(EPS, estimate.clarity) / Math.max(EPS, 1 - estimate.clarity));
 
       f0Values.push(estimate.f0);
@@ -811,13 +1360,69 @@
       clarityValues.push(estimate.clarity);
       hnrValues.push(clamp(hnr, -20, 60));
       if (cpps !== null) cppsValues.push(cpps);
-      if (formants && formants.f1) f1Values.push(formants.f1);
-      if (formants && formants.f2) f2Values.push(formants.f2);
+      cepFrames.push(cepstralVector(entry.frame));
       if (shape.centroid) centroidValues.push(shape.centroid);
       if (shape.tilt !== null) tiltValues.push(shape.tilt);
       if (shape.sprDb !== null) sprValues.push(shape.sprDb);
       if (shape.alphaRatio !== null) alphaValues.push(shape.alphaRatio);
+
+      // Gate formants & glottal weight to confident voiced vowel nuclei
+      if (estimate.clarity >= 0.50 && entry.level >= vowelEnergyGate) {
+        var maxFormant = estimate.f0 >= 165 ? 5500 : 5000;
+        var poles = burgFormantCandidates(entry.frame, ANALYSIS_SR, maxFormant);
+        vowelFramesMeta.push({ poles: poles, rawFrame: entry.frame, f0: estimate.f0, clarity: estimate.clarity });
+      }
     });
+
+    // Run Viterbi DP formant tracking across all vowel-nucleus frames,
+    // then fuse with Layer 2 INT8 Neural Estimator (inverse-variance Bayesian fusion)
+    var neuralModel = getBellNeural();
+    var neuralOqValues = [];
+    var snrApprox = 20 * Math.log10((median(voicedRms) || 0.01) / Math.max(0.0001, noiseAssumption));
+    var snrProxy = clamp((snrApprox - 8) / 32, 0, 1);
+    var trackedFormants = trackFormantsViterbi(vowelFramesMeta.map(function (m) { return m.poles; }));
+
+    var rawSpecSlices = [];
+    for (var vi = 0; vi < vowelFramesMeta.length; vi++) {
+      var tf = trackedFormants[vi];
+      var vf = vowelFramesMeta[vi];
+      var netPred = null;
+      var powSpec = null;
+      if (neuralModel && neuralModel.predictFromPowerSpec) {
+        powSpec = powerSpectrum1024(vf.rawFrame);
+        netPred = neuralModel.predictFromPowerSpec(powSpec, vf.f0, snrProxy);
+        if (netPred && isFinite(netPred.oq)) neuralOqValues.push(netPred.oq);
+      }
+      // Bayesian weight: Burg dominates when clean & F0<=245 Hz; Neural steps up on high F0 (>245 Hz) or noisy mics (<18 dB SNR)
+      var dspTrust = (vf.f0 <= 245 && snrApprox >= 18) ? 0.84 : (vf.f0 > 270 || snrApprox < 14 ? 0.42 : 0.62);
+      var fusedF1 = (tf && tf.f1) ? (netPred ? tf.f1 * dspTrust + netPred.f1 * (1 - dspTrust) : tf.f1) : (netPred ? netPred.f1 : null);
+      var fusedF2 = (tf && tf.f2) ? (netPred ? tf.f2 * dspTrust + netPred.f2 * (1 - dspTrust) : tf.f2) : (netPred ? netPred.f2 : null);
+      var fusedF3 = (tf && tf.f3) ? (netPred ? tf.f3 * dspTrust + netPred.f3 * (1 - dspTrust) : tf.f3) : (netPred ? netPred.f3 : null);
+
+      var fusedObj = tf ? { f1: fusedF1, f2: fusedF2, f3: fusedF3, b1: tf.b1, b2: tf.b2, b3: tf.b3 } : (netPred ? { f1: fusedF1, f2: fusedF2, f3: fusedF3, b1: 90, b2: 120, b3: 165 } : null);
+      if (fusedF1) f1Values.push(fusedF1);
+      if (fusedF2) f2Values.push(fusedF2);
+      if (fusedF3) f3Values.push(fusedF3);
+
+      var glot = iseliGlottalWeight(vf.rawFrame, ANALYSIS_SR, vf.f0, fusedObj);
+      var sliceW = 0.45;
+      if (glot) {
+        if (glot.h1h2Star !== null) {
+          h1h2Values.push(glot.h1h2Star);
+          sliceW = clamp((12 - glot.h1h2Star) / 16, 0, 1);
+        }
+        if (glot.h1a3Star !== null) h1a3Values.push(glot.h1a3Star);
+      }
+      var sPow = powSpec || powerSpectrum1024(vf.rawFrame);
+      rawSpecSlices.push({
+        bands: extract20LogBands(sPow, ANALYSIS_SR),
+        f1: fusedF1,
+        f2: fusedF2,
+        weight: sliceW,
+        clarity: vf.clarity || 0.7
+      });
+    }
+    var cpps2d = compute2dCpps(cepFrames, ANALYSIS_SR);
 
     var voicedFrames = f0Values.length;
     var totalFrames = entries.length;
@@ -852,10 +1457,34 @@
       ? ((vibrato && vibrato.vibExtCents > 60) ? 'vibrato' : 'soft')
       : null;
     var alphaRatio = median(alphaValues);
-    var weightNorm = alphaRatio !== null ? clamp((alphaRatio + 28) / 22, 0, 1) : null;
+    var h1h2Star = median(h1h2Values);
+    var h1a3Star = median(h1a3Values);
+    var medF1 = median(f1Values);
+    var medF2 = median(f2Values);
+    var medF3 = median(f3Values);
+    var vtlInfo = formantDispersionVtl(medF1, medF2, medF3);
+    var spectrogram3d = buildSpectrogram3d(rawSpecSlices, medF2);
+
+    // Formant-corrected vocal weight: lower H1*-H2* = heavier vocal fold closure,
+    // higher H1*-H2* = lighter open-quotient weight. Mic- and vowel-resilient!
+    var neuralOq = median(neuralOqValues);
+    var weightNorm = null;
+    if (h1h2Star !== null) {
+      var wH1H2 = clamp((12 - h1h2Star) / 16, 0, 1);
+      var wH1A3 = h1a3Star !== null ? clamp((30 - h1a3Star) / 28, 0, 1) : wH1H2;
+      var wAlpha = alphaRatio !== null ? clamp((alphaRatio + 28) / 22, 0, 1) : wH1H2;
+      var wNetOq = neuralOq !== null ? clamp((0.86 - neuralOq) / 0.50, 0, 1) : wH1H2;
+      weightNorm = clamp(wH1H2 * 0.48 + wNetOq * 0.24 + wH1A3 * 0.16 + wAlpha * 0.12, 0, 1);
+    } else if (neuralOq !== null) {
+      weightNorm = clamp((0.86 - neuralOq) / 0.50, 0, 1);
+    } else if (alphaRatio !== null) {
+      weightNorm = clamp((alphaRatio + 28) / 22, 0, 1);
+    }
+    var finalCpps = cpps2d !== null ? cpps2d : median(cppsValues);
 
     return {
-      method: 'offline-v2',
+      method: neuralModel ? 'offline-v4-hybrid' : 'offline-v3-burg',
+      neuralOq: neuralOq !== null ? Math.round(neuralOq * 1000) / 1000 : null,
       f0: f0 ? Math.round(f0 * 10) / 10 : null,
       f0P5: f0P5 ? Math.round(f0P5 * 10) / 10 : null,
       f0P95: f0P95 ? Math.round(f0P95 * 10) / 10 : null,
@@ -863,7 +1492,12 @@
       f2Lpc: median(f2Values) ? Math.round(median(f2Values)) : null,
       f2Centroid: median(centroidValues) ? Math.round(median(centroidValues)) : null,
       f2: median(f2Values) ? Math.round(median(f2Values)) : (median(centroidValues) ? Math.round(median(centroidValues)) : null),
-      cpps: median(cppsValues) !== null ? Math.round(median(cppsValues) * 10) / 10 : null,
+      f3: medF3 ? Math.round(medF3) : null,
+      deltaF: vtlInfo ? Math.round(vtlInfo.deltaF) : null,
+      vtlCm: vtlInfo ? Math.round(vtlInfo.vtlCm * 100) / 100 : null,
+      h1h2Star: h1h2Star !== null ? Math.round(h1h2Star * 10) / 10 : null,
+      h1a3Star: h1a3Star !== null ? Math.round(h1a3Star * 10) / 10 : null,
+      cpps: finalCpps !== null ? Math.round(finalCpps * 10) / 10 : null,
       cppsUsable: cppsUsable,
       cppsGate: cppsGate,
       hnr: median(hnrValues) !== null ? Math.round(median(hnrValues) * 10) / 10 : null,
@@ -888,6 +1522,7 @@
       vibPurity: vibrato ? vibrato.vibPurity : null,
       medianSplDb: isFinite(medianSpl) ? Math.round(medianSpl * 10) / 10 : null,
       noiseFloor: Math.round(noiseFloor * 100000) / 100000,
+      spectrogram3d: spectrogram3d,
       calibrated: !!opts.calibrated
     };
   }
@@ -899,6 +1534,14 @@
     yin: yin,
     pitch: pitch,
     levinson: levinson,
+    burgLpc: burgLpc,
+    polyRootsAberth: polyRootsAberth,
+    burgFormantCandidates: burgFormantCandidates,
+    trackFormantsViterbi: trackFormantsViterbi,
+    formantDispersionVtl: formantDispersionVtl,
+    iseliGlottalWeight: iseliGlottalWeight,
+    compute2dCpps: compute2dCpps,
+    lpcFormantsLegacy: lpcFormantsLegacy,
     lpcFormants: lpcFormants,
     cepstralPeak: cepstralPeak,
     spectralShape: spectralShape,

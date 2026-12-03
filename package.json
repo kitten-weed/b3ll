@@ -1,6 +1,6 @@
 {
   "name": "bell-vocal-parlor",
-  "version": "1.2.4",
+  "version": "1.6.1",
   "description": "A dim, handmade offline vocal practice parlor with real-time pitch, resonance, and vocal weight analysis.",
   "author": "Rose Tudor <rose.tudor@msvu.ca>",
   "license": "MIT",
@@ -19,7 +19,9 @@
     "dist:win": "electron-builder --win zip --x64 -c.win.signAndEditExecutable=false",
     "dist:linux": "electron-builder --linux zip AppImage deb --x64",
     "mas": "electron-builder --mac mas --arm64",
-    "dist:all": "bash scripts/build-release-zips.sh"
+    "dist:all": "bash scripts/build-release-zips.sh",
+    "benchmark": "node tests/benchmark-dsp.cjs",
+    "calibrate": "node tests/external-calibration.cjs"
   },
   "devDependencies": {
     "electron": "^33.2.0",

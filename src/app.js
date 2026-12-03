@@ -39,103 +39,127 @@
     resonance_f2: {
       diagram: 'oral_space',
       caption: 'middle of tongue floats forward -> smaller room -> brighter vowel',
-      say: '[[resonance_f2|F2 resonance]] is literally just the size of the room inside your mouth, completely separate from musical [[pitch|pitch]].\n\nfloat a soft [[tongue_arch|tongue arch]] like a tiny *"eee"*. smaller room = brighter shimmer, zero throat squeeze. whisper "haw" then "hee" right now, hear that jump with zero pitch change? that\'s the whole trick.',
+      say: 'okay, my favorite trick in the whole field manual: [[resonance_f2|F2 resonance]] is just the size of the room inside your mouth, totally separate from musical [[pitch|pitch]].\n\ntry this right now for three seconds: whisper "haw" like a big sleepy sigh, then whisper "hee" like a tiny secret. hear how the air jumps brighter even though there is zero pitch in a whisper? that little shift in your [[tongue_arch|tongue arch]] is literally what changes how bright or dark your voice reads.',
       face: ':3'
     },
     oral_space: {
       diagram: 'oral_space',
       caption: 'tongue forward = bright pocket · jaw & back open = warm dark room',
-      say: 'your [[oral_space|oral space]] is the little acoustic chamber between your tongue and the roof of your mouth, basically a built-in synth filter.\n\nnudge your tongue forward a few millimeters and the filter opens bright. drop into a lazy [[yawn_space|yawn space]] and the room widens out warm and dark.',
+      say: 'your [[oral_space|oral space]] is basically a little handmade synth filter sitting between your tongue and the roof of your mouth.\n\nif you nudge the middle of your tongue forward a few millimeters, the chamber shrinks and sounds bright and close. if you drop your jaw into a lazy [[yawn_space|yawn space]], the room opens up warm and deep. tiny moves make huge differences here, so keep it lazy.',
       face: '✦'
     },
     tongue_arch: {
       diagram: 'oral_space',
       caption: 'tip relaxed behind bottom teeth · middle floats softly up',
-      say: 'a [[tongue_arch|tongue arch]] isn\'t flexing hard, it\'s letting the middle of your tongue float up toward the roof of your mouth while the tip chills behind your bottom teeth.\n\nfair warning: it\'s gonna feel *weirder* and slightly deeper inside your head because of [[skull_conduction|skull conduction]]. your bones are lying to you.',
+      say: 'a [[tongue_arch|tongue arch]] should feel like a sleepy cat stretching, never like you are biting down on a lemon. let the tip rest right behind your bottom teeth while the middle floats softly toward your upper molars.\n\nheads up though: the moment you do this right, your voice can sound weirdly *deeper* inside your own head because of [[skull_conduction|skull conduction]]. your cheekbones are notorious liars, trust the playback.',
       face: ':3'
     },
     vocal_weight: {
       diagram: 'vocal_folds',
       caption: 'thin fold edges = light & clear · thick press = heavy buzz',
-      say: '[[vocal_weight|vocal weight]] is how thickly your [[vocal_folds|vocal folds]] meet each time they vibrate. too much [[breath|breath]] shove on a stressed word makes them buzz heavy.\n\nand hey, if your [[pitch|pitch]] *dips* while you lighten up, don\'t spiral! that\'s just your muscles rewiring. give it a week or two; weight moves the needle way faster than chasing high notes.',
+      say: '[[vocal_weight|vocal weight]] is how thickly your [[vocal_folds|vocal folds]] slap together on each vibration. try a tiny 5-second slider: hum a heavy, buzzy "mmm" like you are annoyed, then let it thin out into a soft, easy "mmm" like you just saw a cute dog.\n\nif your [[pitch|pitch]] dips a little when you lighten up, please do not panic! that just means your throat is unlearning old habits. weight shifts how a voice reads way faster than straining for high notes.',
       face: 'o.o'
     },
     vocal_folds: {
       diagram: 'vocal_folds',
       caption: 'two tiny ribbons vibrating on easy airflow',
-      say: 'your [[vocal_folds|vocal folds]] are two tiny muscle ribbons inside your larynx. you can vibrate just their thin top edges (light, breezy) or press their full thickness together (rich, heavy).\n\nlearning to dial that thickness on purpose is half the art, way kinder to your throat than white-knuckling higher pitch.',
+      say: 'your [[vocal_folds|vocal folds]] are two tiny ribbons tucked inside your [[larynx|larynx]]. you can buzz just their thin top edges for a light, clear sound, or press their full thickness together for a rich, heavy rumble.\n\nlearning to slide that thickness on purpose is half of vocal control, and it is way kinder to your voice than forcing volume.',
       face: '✦'
+    },
+    larynx: {
+      diagram: 'oral_space',
+      caption: 'gentle float, never a throat squeeze',
+      say: 'your [[larynx|larynx]] is the little cartilage box holding your vocal folds. swallow once and feel it bob up, then catch the first tiny bit of a yawn and feel it float down.\n\nrule #1 in this parlor: we *never* muscle the larynx up or down by squeezing the neck. let the vowel shape ([[tongue_arch|tongue arch]] or [[yawn_space|yawn space]]) invite it gently, and stop if your neck feels tight.',
+      face: ':3c'
+    },
+    false_folds: {
+      diagram: 'vocal_folds',
+      caption: 'silent laugh opens the throat so nothing scratches',
+      say: 'the [[false_folds|false vocal folds]] sit right above your real ones. when you lift something heavy or get nervous, they clamp shut and make your voice feel scratchy or effortful.\n\nquick reset: do a completely silent, amused little laugh ("ha" with zero sound) or a tiny silent gasp of surprise. feel that cool, wide-open space in your throat? that is your false folds getting out of the way.',
+      face: ':3'
+    },
+    onset: {
+      diagram: 'vocal_folds',
+      caption: 'soft /h/ puff -> clean start without a throat click',
+      say: 'an [[onset|onset]] is just the first tenth of a second when a word starts. if you start with a hard little click in your throat, your [[vocal_weight|vocal weight]] tends to lock heavy for the whole sentence.\n\ntry sneaking a microscopic, quiet "h" in front of the first vowel (like fogging up a pair of glasses right into the word). smooth entry, zero scrape.',
+      face: ':3'
+    },
+    intonation: {
+      diagram: 'pitch_track',
+      caption: 'gentle 3-note melodic arc beats flat high pitch',
+      say: '[[intonation|intonation]] is the tiny melody your voice rides across a sentence. a completely flat high pitch actually sounds stiffer and more tiring than a slightly lower pitch with easy, natural lift on the words you care about.\n\nexperiment: say "oh, really?" like you are genuinely curious, letting the last syllable float lightly upward instead of pushing louder.',
+      face: '♪'
     },
     pitch: {
       diagram: 'pitch_track',
       caption: 'F0 in Hz -> the musical note, only one slice of the voice',
-      say: '[[pitch|pitch]] (F0) is the fundamental note your [[vocal_folds|vocal folds]] vibrate at, measured in Hz.\n\nit\'s the first thing everyone obsesses over, and honestly the easiest thing to over-focus on. [[resonance_f2|resonance]] and [[vocal_weight|vocal weight]] carry way more of how a voice reads than pitch alone.',
+      say: '[[pitch|pitch]] (F0) is the fundamental note your [[vocal_folds|vocal folds]] vibrate at, measured in Hz.\n\neveryone gets hung up on pitch first because it is the easiest number to stare at, but honestly? [[resonance_f2|resonance]] and [[vocal_weight|vocal weight]] do way more of the heavy lifting. a relaxed voice in a comfortable pitch pocket always beats a strained high note.',
       face: '♪'
     },
     pitch_floor: {
       diagram: 'pitch_track',
       caption: 'save one quiet pocket of air for the last two words',
-      say: 'your [[pitch_floor|pitch floor]] is the lowest note your voice settles onto at the end of a thought. it usually crashes when your [[breath|breath]] runs dry early and your folds go slack.\n\nsave one lazy pocket of air for the last two words, trace a level line in the air while saying them so you land where *you* meant to.',
+      say: 'your [[pitch_floor|pitch floor]] is the lowest note you land on at the end of a phrase. most of the time it drops only because your [[breath|breath]] runs empty on the last two words and your folds go slack.\n\nkeep one lazy little pocket of air in reserve for the end of the sentence, and picture your last word landing on a flat tabletop instead of falling off a ledge.',
       face: ':3'
     },
     dark_resonance: {
       diagram: 'dark_space',
       caption: 'first 10% of a silent yawn -> roomy back space',
-      say: 'darker [[dark_resonance|resonance]] comes from roomy [[yawn_space|yawn space]], never pushing down on your throat.\n\ncatch the very first 10% of a silent yawn, jaw heavy, back of your mouth wide, then let an *"oh"* fall right out of that open room.',
+      say: 'darker [[dark_resonance|resonance]] comes from roomy [[yawn_space|yawn space]], never from pressing down on your throat.\n\ntry this: catch just the first 10% of a silent yawn so your jaw feels heavy and the back of your mouth feels wide, then let a lazy "oh" roll right out of that open room.',
       face: ':3'
     },
     yawn_space: {
       diagram: 'dark_space',
       caption: 'soft palate lifts + larynx floats gently down · zero force',
-      say: '[[yawn_space|yawn space]] is that cozy stretch right before an actual yawn hits. the back of your mouth opens wide and your larynx floats down on its own.\n\ndon\'t force a giant cartoon yawn, just the first tiny 10% sigh gives you instant warmth with zero tension.',
+      say: '[[yawn_space|yawn space]] is that cozy stretch right before a real yawn hits. the back of your mouth opens wide and your [[larynx|larynx]] floats down all by itself.\n\nskip the giant cartoon yawn, just the first tiny 10% sigh gives you instant warmth with zero neck strain.',
       face: ':3c'
     },
     breath: {
       diagram: 'pitch_track',
-      caption: 'steady gentle ribbon of air · not a blast, not empty',
-      say: 'good [[breath|breath]] support is way gentler than choir teachers make it sound. imagine silently fogging up glasses on a cold window, warm, steady, zero shove.\n\nblasting extra air slams [[vocal_weight|vocal weight]] heavy; running empty makes your [[pitch_floor|pitch floor]] fall off a cliff.',
+      caption: 'steady gentle ribbon of air · warm and unhurried',
+      say: 'good [[breath|breath]] support is way lazier than choir teachers make it sound. imagine quietly fogging up a cold windowpane, warm, steady, and totally unhurried.\n\nshoving extra air slams your [[vocal_weight|vocal weight]] heavy, while running empty makes your [[pitch_floor|pitch floor]] tumble at the end of a line.',
       face: ':3'
     },
     skull_conduction: {
       diagram: 'skull_lie',
       caption: 'bone conduction exaggerates bass inside your own ears',
-      say: '[[skull_conduction|skull conduction]] is the single biggest psyop in voice training. your cheekbones pipe bass straight into your inner ear, so weirdly, your voice can *feel deeper* inside your head right when it finally lands bright and clear in the room.\n\ntrust the monitor and room playback over whatever your skull is telling you at 2am.',
+      say: '[[skull_conduction|skull conduction]] is honestly the biggest prank your own anatomy plays on you. your cheekbones pipe bass straight into your inner ear, so your voice can *feel* weirdly hollow or deeper in your head at the exact moment it sounds bright and clear in the room.\n\ntrust the room playback over whatever your skull is whispering at 2am.',
       face: 'o.o'
     },
     sovt: {
       diagram: 'oral_space',
       caption: 'semi-occluded tract -> gentle back-pressure cushions the folds',
-      say: '[[sovt|SOVT]] (semi-occluded vocal tract) means narrowing the front of your mouth, like a soft *"vvv"*, *"zzz"*, hum, or lip trill.\n\nthat little bit of back-pressure acts like shock absorbers for your [[vocal_folds|vocal folds]], letting them vibrate cleanly on way less effort. greatest warm-up hack ever invented.',
+      say: '[[sovt|SOVT]] (semi-occluded vocal tract) means narrowing the front of your mouth, like a soft "vvv", "zzz", lip trill, or humming through a tiny coffee straw.\n\nthat gentle back-pressure acts like little shock absorbers for your [[vocal_folds|vocal folds]], resetting tired muscles in thirty seconds flat. genuinely the best warm-up hack in voice science.',
       face: ':3'
     },
     ring: {
       diagram: 'spectrum',
-      caption: '2–4 kHz forward cluster -> carries without throat push',
-      say: '[[ring|ring]] is that crisp 2–4 kHz acoustic shimmer you feel buzzing right behind your top teeth.\n\nit\'s how you project across a loud cafe or sing over a band without slamming [[vocal_weight|vocal weight]]. bright focus, relaxed throat, never a nasal squeeze.',
+      caption: '2-4 kHz forward cluster -> carries without throat push',
+      say: '[[ring|ring]] is that crisp 2 to 4 kHz acoustic shimmer you feel buzzing right behind your top teeth.\n\nit lets your voice carry across a loud cafe without slamming [[vocal_weight|vocal weight]] or shouting. think bright focus in the front of the face, relaxed throat underneath.',
       face: '♪'
     },
     messa: {
       diagram: 'vocal_folds',
       caption: 'soft -> full -> soft on one pitch · pure weight control',
-      say: '[[messa|messa di voce]] is the classic weight slider: swelling one steady note from whisper-light to full and tapering cleanly back down without grabbing.\n\nit\'s basically isolating the [[vocal_weight|vocal weight]] fader on your mixing board so you can place it wherever you want in real speech or song.',
+      say: '[[messa|messa di voce]] is the ultimate vocal weight slider: take one steady note, swell from whisper-light to full, and glide cleanly back down without grabbing.\n\nit isolates the [[vocal_weight|vocal weight]] fader on your mixing board so you can dial in whatever texture you want in speech or song.',
       face: '✦'
     },
     passaggio: {
       diagram: 'pitch_track',
       caption: 'narrow the vowel slightly as pitch climbs -> smooth turn',
-      say: 'the [[passaggio|passaggio]] (or vowel bridge) is the acoustic crossroads where your voice wants to shift gears.\n\ninstead of shoving heavy chest weight uphill until it cracks, let the vowel narrow a hair and let your [[vocal_folds|vocal folds]] thin out. smooth turn, zero drama.',
+      say: 'the [[passaggio|passaggio]] is the little acoustic bridge where your voice wants to shift gears.\n\ninstead of shoving heavy chest weight uphill until it flips, let the vowel narrow just a hair and let your [[vocal_folds|vocal folds]] thin out. smooth turn, zero drama.',
       face: '♪'
     },
     vibrato: {
       diagram: 'pitch_track',
-      caption: 'natural 5–7 Hz release · straight tone is never a flaw',
-      say: '[[vibrato|vibrato]] is a relaxed 5–7 Hz shimmer that shows up when [[breath|breath]] and laryngeal muscles are balanced, you release into it, you never shake your jaw to fake it.\n\nand if your tone stays straight and clear? totally fine. straight tone is a stylistic choice, never a flaw.',
+      caption: 'natural 5-7 Hz release · straight tone is totally fine too',
+      say: '[[vibrato|vibrato]] is a relaxed 5 to 7 Hz shimmer that shows up when [[breath|breath]] and throat muscles are balanced. you release into it, you never wiggle your jaw to fake it.\n\nand if your tone stays straight and steady? totally valid. straight tone is a real stylistic choice.',
       face: '♪'
     },
     carryover: {
       diagram: 'path_stone',
       caption: 'from practice line -> real rooms & spontaneous speech',
-      say: '[[carryover|carryover]] is where a practice habit turns into *your* everyday voice, holding your pocket across punctuation, unscripted thoughts, and real conversations.\n\nfive relaxed minutes of real sentences beats an hour of staring at a pitch graph every single time.',
+      say: '[[carryover|carryover]] is where a practice habit turns into *your* everyday voice across real sentences, punctuation, and off-the-cuff thoughts.\n\nfive relaxed minutes of real sentences beats an hour of staring at a pitch graph every single time, and nobody is "broken" if it takes patience. muscle memory just moves on its own clock.',
       face: ':3c'
     },
 
@@ -5935,7 +5959,7 @@
 
   const waveRibbon = new THREE.Group();
   waveRibbon.visible = false;
-  roomGroup.add(waveRibbon);
+  camera.add(waveRibbon);
   let waveSegments = [];
   let wavePlayhead = null;
 
@@ -5963,143 +5987,213 @@
     WAVE_BED_LOG_HZ[y] = Math.log(80 * Math.pow(6000 / 80, 1 - y / 95));
   }
 
-  function buildWaveformRibbon(wordsData, realBars = null) {
+
+  function highlightBreakdownWord(target) {
+    if (!waveSegments || !waveSegments.length) return;
+    const norm = typeof target === 'string' ? target.toLowerCase().replace(/[^a-z'-]/g, '') : null;
+    waveSegments.forEach((seg, idx) => {
+      const segWord = String((seg.data && seg.data.word) || '').toLowerCase().replace(/[^a-z'-]/g, '');
+      const match = (target !== null && target !== undefined) && (
+        (typeof target === 'number' && idx === target) ||
+        (norm && segWord === norm)
+      );
+      if (seg.mat && seg.mat.color) seg.mat.color.setHex(match ? 0xf9e2af : seg.baseHex);
+      if (seg.bead && seg.bead.material && seg.bead.material.color) seg.bead.material.color.setHex(match ? 0xf9e2af : seg.beadBaseHex);
+      if (seg.bars && seg.bars[0]) seg.bars[0].scale.set(match ? 1.18 : 1.0, match ? 1.08 : 1.0, match ? 1.18 : 1.0);
+      if (seg.hoverPill) seg.hoverPill.visible = !!match;
+    });
+  }
+
+  function makeDataLabelSprite(text, color, bg, scaleH) {
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d');
+    const fontPx = 30;
+    ctx.font = `700 ${fontPx}px "Courier New", monospace`;
+    const tw = Math.ceil(ctx.measureText(text).width);
+    c.width = Math.max(64, tw + 24);
+    c.height = 46;
+    ctx.font = `700 ${fontPx}px "Courier New", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (bg) {
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 4, c.width, c.height - 8);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(1.5, 5.5, c.width - 3, c.height - 11);
+    }
+    ctx.fillStyle = color;
+    ctx.fillText(text, c.width / 2, c.height / 2 + 1);
+    const tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, toneMapped: false });
+    const sp = new THREE.Sprite(mat);
+    const h = scaleH || 0.11;
+    sp.scale.set(h * (c.width / c.height), h, 1);
+    sp.renderOrder = 12;
+    return sp;
+  }
+
+  function buildWaveformRibbon(wordsData, realBars = null, spectrogram3d = null) {
     disposeObject3D(waveRibbon);
     waveSegments = [];
 
-    const totalW = 2.46;
-    const step = totalW / wordsData.length;
-    const barsPerWord = 6;
+    // Console-flush 3D Per-Word Histogram (NO back panel, NO floating box):
+    // Sprouts directly off the top edge of the speech console during post-take breakdown.
+    //   - Column HEIGHT    = Resonance / Brightness (F2 relative to pocket)
+    //   - Column THICKNESS = Vocal Weight (slim = light/breezy, wide = heavy/pressed)
+    //   - Gold Thread/Bead = Pitch contour (F0 melody across words)
+    //   - Mint Guide Line  = Target comfort pocket
+    //   - Coral Highlight  = Real stress point with 1-word cause tag (HEAVY / DARK / LOW)
+    const count = Math.max(1, wordsData.length);
+    const totalW = Math.min(3.15, Math.max(1.85, count * 0.56));
+    const step = totalW / count;
+    const maxColH = 0.54;
+
     const f2s = wordsData.map((wd) => wd.f2 || 1800).sort((a, b) => a - b);
     const medianF2 = f2s[Math.floor(f2s.length / 2)] || 1800;
 
-    const spine = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.007, 0.007, totalW + 0.16, 6),
-      flatMat(0xd9a3d2, { emissive: 0xd9a3d2, emissiveIntensity: 0.5, transparent: true, opacity: 0.6 })
-    );
-    spine.rotation.z = Math.PI / 2;
-    waveRibbon.add(spine);
+    const histGroup = new THREE.Group();
+    histGroup.position.set(0, 0, 0);
 
-    // The pulled-out spectrum: a soft spectral bed behind the word bars, built
-    // from the take's own f0/F2 bands. This is the spectrogram information the
-    // old top strip used to carry, now sitting inside the 3D breakdown.
-    const bedCanvas = document.createElement('canvas');
-    bedCanvas.width = 512;
-    bedCanvas.height = 96;
-    const bedCtx = bedCanvas.getContext('2d');
-    const bedImg = bedCtx.createImageData(512, 96);
-    const total = wordsData.length;
-    for (let x = 0; x < 512; x++) {
-      const wordIdx = Math.min(total - 1, Math.floor((x / 512) * total));
-      const wd = wordsData[wordIdx] || {};
-      const f0 = wd.f0 || 190;
-      const f2 = wd.f2 || 1900;
-      const bands = [
-        [Math.log(Math.max(40, f0)), 0.95],
-        [Math.log(Math.max(80, f0 * 2)), 0.55],
-        [Math.log(Math.max(300, f2)), 0.82],
-        [Math.log(Math.max(600, f2 * 2.1)), 0.34]
-      ];
-      for (let y = 0; y < 96; y++) {
-        const logHz = WAVE_BED_LOG_HZ[y];
-        let e = 0;
-        for (let b = 0; b < 4; b++) {
-          const d = logHz - bands[b][0];
-          const g = Math.exp(-(d * d) / 0.011) * bands[b][1];
-          if (g > e) e = g;
-        }
-        const grain = 0.62 + (((x * 37 + y * 17) ^ (x * y)) & 15) / 26;
-        const v = Math.max(0, Math.min(1, e * grain * 1.15));
-        const i = (y * 512 + x) * 4;
-        bedImg.data[i] = Math.round(22 + v * 232);
-        bedImg.data[i + 1] = Math.round(8 + v * 112);
-        bedImg.data[i + 2] = Math.round(38 + v * 194);
-        bedImg.data[i + 3] = Math.round(v * 178);
-      }
-    }
-    bedCtx.putImageData(bedImg, 0, 0);
-    const bedTex = new THREE.CanvasTexture(bedCanvas);
-    bedTex.magFilter = THREE.NearestFilter;
-    bedTex.minFilter = THREE.LinearFilter;
-    bedTex.generateMipmaps = false;
-    const bed = new THREE.Mesh(
-      new THREE.PlaneGeometry(totalW, 0.52),
-      new THREE.MeshBasicMaterial({
-        map: bedTex,
-        transparent: true,
-        opacity: 0.72,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        toneMapped: false
-      })
+    // Subtle baseline rail sitting flush with the top rim of the speech console
+    const rail = new THREE.Mesh(
+      new THREE.BoxGeometry(totalW + 0.14, 0.014, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0xcba6f7, transparent: true, opacity: 0.55, toneMapped: false })
     );
-    bed.position.set(0, 0.03, -0.055);
-    waveRibbon.add(bed);
+    rail.position.set(0, 0, 0);
+    histGroup.add(rail);
 
-    const contourPts = [];
+    // Single whisper-thin horizontal mint target guide line (no heavy grid or backdrop)
+    const targetY = maxColH * 0.62;
+    histGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-totalW / 2 - 0.04, targetY, -0.02),
+        new THREE.Vector3(totalW / 2 + 0.04, targetY, -0.02)
+      ]),
+      new THREE.LineBasicMaterial({ color: 0x94e2d5, transparent: true, opacity: 0.45 })
+    ));
+
+    const pitchPts = [];
+    const beadGeo = new THREE.SphereGeometry(0.028, 8, 8);
+    const stressBeadGeo = new THREE.OctahedronGeometry(0.038, 0);
+
     wordsData.forEach((wd, idx) => {
+      const seg = new THREE.Group();
       const cx = -totalW / 2 + step * (idx + 0.5);
-      const normF0 = Math.max(-1, Math.min(1, ((wd.f0 || 180) - 180) / 80));
-      contourPts.push(new THREE.Vector3(cx, 0.24 + normF0 * 0.08, 0.04));
+      seg.position.x = cx;
+
+      const weight = Math.max(0.20, Math.min(0.92, wd.weight || 0.45));
+      const f2 = wd.f2 || medianF2;
+      const f0 = wd.f0 || 190;
+      const isStress = !!wd.flat || weight >= 0.66;
+
+      // Height = Resonance / Oral-space brightness (normalized 0.24..1.0)
+      const brightNorm = Math.max(0.24, Math.min(1.0, 0.58 + (f2 - 1750) / 1450));
+      const colH = maxColH * brightNorm;
+
+      // Thickness = Vocal Weight (sleek 0.065 when light -> hefty 0.19 when heavy)
+      const colW = Math.min(step * 0.62, 0.065 + weight * 0.135);
+      const colD = 0.075 + weight * 0.06;
+
+      // Vivid unlit saturated pastel colors (never washed white under studio key light!)
+      const colHex = isStress
+        ? 0xf38ba8
+        : (brightNorm >= 0.62 ? 0x5fe0cf : 0xa486e8);
+
+      const colMat = new THREE.MeshBasicMaterial({
+        color: colHex,
+        transparent: true,
+        opacity: 0.92,
+        toneMapped: false
+      });
+
+      // Main 3D histogram column rising upward from y = 0 (flush with console top!)
+      const colMesh = new THREE.Mesh(new THREE.BoxGeometry(colW, colH, colD), colMat);
+      colMesh.position.set(0, colH / 2 + 0.008, 0);
+      seg.add(colMesh);
+
+      // Subtle wireframe edge highlight so the 3D column reads crisp against Bell's parlor
+      const colEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(colW, colH, colD)),
+        new THREE.LineBasicMaterial({ color: isStress ? 0xffc6d6 : 0xf5e0dc, transparent: true, opacity: 0.55 })
+      );
+      colEdges.position.copy(colMesh.position);
+      seg.add(colEdges);
+
+      // Pitch contour bead floating cleanly above the column (F0 melody arc)
+      const pitchNorm = Math.max(0.15, Math.min(1.05, 0.55 + (f0 - 190) / 120));
+      const beadY = Math.max(colH + 0.075, maxColH * pitchNorm + 0.06);
+      pitchPts.push(new THREE.Vector3(cx, beadY, 0.04));
+
+      const bead = new THREE.Mesh(
+        isStress ? stressBeadGeo : beadGeo,
+        new THREE.MeshBasicMaterial({ color: isStress ? 0xf38ba8 : 0xf9e2af, toneMapped: false })
+      );
+      bead.position.set(0, beadY, 0.04);
+      seg.add(bead);
+
+      // Clean word label tucked directly along the front bottom edge of the column (flush with console!)
+      const wordText = String(wd.word || '').slice(0, 11);
+      const wordLabel = makeDataLabelSprite(
+        wordText,
+        isStress ? '#f38ba8' : '#f5e0dc',
+        isStress ? 'rgba(42, 14, 28, 0.92)' : 'rgba(17, 11, 31, 0.88)',
+        0.105
+      );
+      wordLabel.position.set(0, 0.065, colD / 2 + 0.05);
+      seg.add(wordLabel);
+
+      // 1-word cognitive cause tag ONLY on stressed words (HEAVY / DARK / LOW)
+      if (isStress) {
+        let tag = 'STRESS';
+        if (weight >= 0.65) tag = 'HEAVY';
+        else if (f2 < medianF2 - 180) tag = 'DARK';
+        else if (f0 < 175 && app.trackId === 'fem') tag = 'LOW';
+        const badge = makeDataLabelSprite(`! ${tag}`, '#f38ba8', 'rgba(38, 12, 24, 0.94)', 0.095);
+        badge.position.set(0, beadY + 0.095, 0.05);
+        seg.add(badge);
+      }
+
+      // Clickable word hit-box so tapping any histogram column plays that word & updates Bell's note
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(step * 0.90, maxColH + 0.25, 0.30), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.set(0, maxColH / 2, 0);
+      hit.userData = { wordIdx: idx };
+      seg.add(hit);
+
+      // Crisp hover/selected acoustic readout pill (hidden until moused over via dialogue or 3D bar!)
+      const detailParts = [`${Math.round(f0)}Hz`, `F2 ${Math.round(f2)}`];
+      if (isStress) detailParts.push(weight >= 0.65 ? 'HEAVY' : (f2 < medianF2 - 180 ? 'DARK' : 'LOW'));
+      const hoverPill = makeDataLabelSprite(detailParts.join(' · '), '#f9e2af', 'rgba(24, 16, 38, 0.96)', 0.105);
+      hoverPill.position.set(0, beadY + (isStress ? 0.205 : 0.115), 0.08);
+      hoverPill.visible = false;
+      seg.add(hoverPill);
+
+      waveSegments.push({
+        group: seg, hit, bars: [colMesh], mat: colMat, baseHex: colHex,
+        bead, beadBaseHex: isStress ? 0xf38ba8 : 0xf9e2af,
+        hoverPill, data: wd, x: cx, width: step * 0.84
+      });
+      histGroup.add(seg);
     });
-    if (contourPts.length >= 2) {
-      const contourGeo = new THREE.BufferGeometry().setFromPoints(contourPts);
-      waveRibbon.add(new THREE.Line(
-        contourGeo,
+
+    // Whisper-thin gold pitch trajectory thread connecting the word beads
+    if (pitchPts.length >= 2) {
+      histGroup.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pitchPts),
         new THREE.LineBasicMaterial({ color: 0xf9e2af, transparent: true, opacity: 0.85 })
       ));
     }
 
-    wavePlayhead = createAsciiSprite('▼', '#f9e2af', 0.16);
+    wavePlayhead = createAsciiSprite('▼', '#f9e2af', 0.13);
     wavePlayhead.visible = false;
-    waveRibbon.add(wavePlayhead);
+    histGroup.add(wavePlayhead);
 
-    wordsData.forEach((wd, idx) => {
-      const seg = new THREE.Group();
-      seg.position.x = -totalW / 2 + step * (idx + 0.5);
-
-      // Bar thickness carries vocal weight. Colour carries F2 drift relative
-      // to the take's own median, so a dark word is a smaller mouth room, not
-      // a bad word. Flagged words keep their exclamation mark.
-      const weight = Math.max(0.2, Math.min(0.85, wd.weight || 0.45));
-      const f2n = Math.max(0, Math.min(1, 0.5 + (((wd.f2 || medianF2) - medianF2) / 900)));
-      const col = new THREE.Color(0x5a4a92).lerp(new THREE.Color(0x79d8d2), f2n);
-      const bMat = flatMat(col.getHex(), { emissive: col.getHex(), emissiveIntensity: 0.42 + f2n * 0.20, roughness: 0.28, transparent: true, opacity: 0.95 });
-      bMat.toneMapped = false;
-      const barMeshes = [];
-      const thickness = 0.012 + weight * 0.034;
-
-      for (let b = 0; b < barsPerWord; b++) {
-        const u = (b + 0.5) / barsPerWord;
-        const globalBarIdx = idx * barsPerWord + b;
-        let baseH;
-        if (realBars && realBars[globalBarIdx] !== undefined) {
-          baseH = 0.08 + realBars[globalBarIdx] * 0.36;
-        } else {
-          const syll = Math.abs(Math.sin(u * Math.PI * (wd.word.length > 5 ? 2 : 1)));
-          baseH = 0.08 + syll * (0.20 + (wd.weight || 0.4) * 0.22) + ((idx * 7 + b * 5) % 5) * 0.015;
-        }
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(thickness, baseH, thickness), bMat);
-        bar.position.x = (u - 0.5) * (step * 0.82);
-        bar.userData.baseH = baseH;
-        bar.userData.u = u;
-        bar.userData.weight = weight;
-        seg.add(bar);
-        barMeshes.push(bar);
-      }
-
-      if (wd.flat) {
-        const flag = createAsciiSprite('!', '#f38ba8', 0.15);
-        flag.position.set(0, 0.28, 0.02);
-        seg.add(flag);
-      }
-
-      const hit = new THREE.Mesh(new THREE.BoxGeometry(step * 0.90, 0.92, 0.18), new THREE.MeshBasicMaterial({ visible: false }));
-      hit.userData = { wordIdx: idx };
-      seg.add(hit);
-      waveSegments.push({ group: seg, hit, bars: barMeshes, mat: bMat, data: wd, x: seg.position.x, width: step * 0.84 });
-      waveRibbon.add(seg);
-    });
+    waveRibbon.add(histGroup);
+    // Anchored flush along the top rim of the speech console in camera space (y = -0.235, z = -2.48)!
+    waveRibbon.position.set(0.0, -0.258, -2.48);
+    waveRibbon.scale.setScalar(0.32);
   }
 
   /* =========================================================================
@@ -6108,6 +6202,43 @@
   const speechBubble = document.getElementById('speechBubble');
   const nameplateGlyph = document.getElementById('nameplateGlyph');
   const speechText = document.getElementById('speechText');
+  if (speechText) {
+    speechText.addEventListener('mouseover', (e) => {
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (wr) { wr.classList.add('active'); highlightBreakdownWord(wr.textContent); }
+    });
+    speechText.addEventListener('mouseout', (e) => {
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (wr) { wr.classList.remove('active'); highlightBreakdownWord(null); }
+    });
+    speechText.addEventListener('click', (e) => {
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (!wr) return;
+      e.stopPropagation();
+      const norm = wr.textContent.toLowerCase().replace(/[^a-z'-]/g, '');
+      const idx = waveSegments.findIndex((s) => String((s.data && s.data.word) || '').toLowerCase().replace(/[^a-z'-]/g, '') === norm);
+      if (idx >= 0 && app.wordResults && app.wordResults[idx]) {
+        highlightBreakdownWord(idx);
+        inspectWord(idx);
+        AudioEngine.playWordSlice(app.wordResults[idx], idx, app.wordResults.length);
+      }
+    });
+    speechText.addEventListener('focusin', (e) => {
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (wr) { wr.classList.add('active'); highlightBreakdownWord(wr.textContent); }
+    });
+    speechText.addEventListener('focusout', (e) => {
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (wr) { wr.classList.remove('active'); highlightBreakdownWord(null); }
+    });
+    speechText.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const wr = e.target && e.target.closest && e.target.closest('.word-ref');
+      if (!wr) return;
+      e.preventDefault();
+      wr.click();
+    });
+  }
   const bubbleSketch = document.getElementById('bubbleSketch');
   const speechActions = document.getElementById('speechActions');
   const practiceCard = document.getElementById('practiceCard');
@@ -7741,6 +7872,38 @@
   }
 
 
+
+  /* Acoustic-aware somatic scaffolding: turns Layer 1+2 measurements (VTL, H1*-H2*, F2, F0)
+     into one concrete, in-character physical hint without adding any new UI panels. */
+  function bellAcousticHint(ac, trackId) {
+    if (!ac) return '';
+    const bits = [];
+    if (trackId === 'fem') {
+      if (ac.weightNorm !== null && ac.weightNorm >= 0.62) {
+        bits.push('your folds pressed a little thick there, try sneaking a tiny silent "h" [[onset|onset]] onto the first word so [[vocal_weight|weight]] stays breezy.');
+      } else if (ac.vtlCm !== null && ac.vtlCm >= 16.0) {
+        bits.push(`your vocal tract opened wide (~${ac.vtlCm} cm), float a lazy [[tongue_arch|tongue arch]] like a tiny "eee" without pushing pitch.`);
+      } else if (ac.f2 !== null && ac.f2 >= 1850 && ac.weightNorm !== null && ac.weightNorm <= 0.45) {
+        bits.push(`nice bright room (${ac.f2} hz) and light weight, notice how little effort that actually took.`);
+      }
+    } else if (trackId === 'masc') {
+      if (ac.vtlCm !== null && ac.vtlCm <= 15.2) {
+        bits.push(`your mouth space stayed a bit compact (~${ac.vtlCm} cm), catch the first 10% of a silent [[yawn_space|yawn space]] to warm it up.`);
+      } else if (ac.weightNorm !== null && ac.weightNorm <= 0.32) {
+        bits.push('that came out super airy, let a little more grounded [[vocal_weight|vocal weight]] settle in on a relaxed exhale.');
+      } else if (ac.vtlCm !== null && ac.vtlCm >= 16.2) {
+        bits.push(`solid open room (~${ac.vtlCm} cm), that warmth came from space rather than throat push.`);
+      }
+    } else if (trackId === 'nb') {
+      if (ac.weightNorm !== null && ac.weightNorm >= 0.68) {
+        bits.push('weight leaned a touch heavy, try a quick silent-laugh [[false_folds|false fold]] release and take it 10% softer.');
+      } else if (ac.f2 !== null && ac.vtlCm !== null) {
+        bits.push(`balanced room (~${ac.vtlCm} cm, F2 ${ac.f2} hz), right in that flexible middle pocket.`);
+      }
+    }
+    return bits.length ? '\n\n' + bits[0] : '';
+  }
+
   /* Persistent per-word struggle memory (zero extra UI chrome) */
   const WordMemory = {
     list() {
@@ -8861,6 +9024,7 @@
       if (!isDemo && AudioVault && AudioEngine.recordedAudioBuf) {
         AudioVault.copyFromAudioBuffer(AudioEngine.recordedAudioBuf);
       }
+      app.lastSpectrogram3d = acoustics && acoustics.spectrogram3d ? acoustics.spectrogram3d : null;
       app.takes.push(take);
       app.lastTakeIndex = app.takes.length - 1;
       app.profile.takes = app.takes.slice(-BellData.MAX_TAKES);
@@ -8887,7 +9051,7 @@
     AudioEngine.playSpellCast();
     speak(isDemo
       ? 'sample take - jotting the imaginary numbers in chalk. nothing is being written into the real ledger...'
-      : 'hang on - jotting your numbers into my field manual and checking your [[resonance_f2|F2 resonance]] & [[vocal_weight|vocal weight]]...',
+      : 'hang on, squinting at your waveform and jotting [[resonance_f2|resonance]], [[vocal_weight|weight]], and tract size into my field manual...',
     [], { face: '✦', glyph: '✎' });
 
     setTimeout(() => {
@@ -8900,12 +9064,12 @@
       // the PCM and encoded chunks now instead of waiting for the next take.
       AudioEngine.recordedAudioBuf = null;
       AudioEngine.recordedChunks = [];
-      buildWaveformRibbon(app.wordResults, realBars);
+      buildWaveformRibbon(app.wordResults, realBars, isDemo ? null : app.lastSpectrogram3d);
       waveRibbon.visible = true;
       AudioEngine.playPullOut();
       speak(isDemo
         ? 'and here\'s the sample wave - just a demo wave, nothing saved to your log.'
-        : 'ooh, caught a spot - yanking your wave right out of the monitor!!',
+        : 'ooh, spotted something interesting! pulling your wave right out of the monitor for a closer look...',
       [], { face: isDemo ? ':3' : '>_<', glyph: '✦' });
 
       setTimeout(() => {
@@ -9278,14 +9442,17 @@
 
     const prefix = app.takeIsDemo ? 'sample run, nothing saved. ' : '';
     if (wd.flat) {
-      speak(prefix + (wd.cue || 'this word drifted out of the pocket.'), actions, { face: ':3' });
+      const lastAc = app.takes.length ? app.takes[app.takes.length - 1].acoustics : null;
+      const hintLine = bellAcousticHint(lastAc, app.trackId);
+      const peakCue = !app.takeIsDemo && app.lastSpectrogram3d ? `see that coral peak on **"${wd.word}"** on the 3D relief? ` : '';
+      speak(prefix + peakCue + (wd.cue || 'this word drifted out of the pocket.') + hintLine, actions, { face: ':3' });
     } else {
       app.reactEmote = 'happy';
       app.reactTimer = 1.1;
       spawnBellBurst(['✦', '♪'], '#94e2d5', 4);
       const clearedList = (app.lastWordMemoryEvent && app.lastWordMemoryEvent.cleared) || [];
       const clearedBit = clearedList.includes(WordMemory.cleanWord(wd.word)) ? ` you smoothed out "${wd.word}" cleanly after it fought you earlier.` : '';
-      speak(`${prefix}**"${wd.word}"** landed right in the sweet spot (${wd.f0} hz)!${clearedBit}\nremember how effortless your [[oral_space|oral space]] felt on that word.`, actions, { face: ':3c' });
+      speak(`${prefix}{{word-ref|${wd.word}}} landed right in the sweet spot (${wd.f0} hz)!${clearedBit}\nremember how effortless your [[oral_space|oral space]] felt on that word.`, actions, { face: ':3c' });
     }
   }
 
@@ -9463,8 +9630,8 @@
   let lastMs = performance.now();
   // Bell now pulls the take directly out of her own face-screen.
   const crtOrigin = new THREE.Vector3(0.16, 2.52, 0.20);
-  const waveCenter = new THREE.Vector3(0.02, 2.02, 0.92);
-  const WAVE_SCALE = 0.38;
+  const waveCenter = new THREE.Vector3(0.0, -0.258, -2.48);
+  const WAVE_SCALE = 0.32;
 
 
   function dialogueFrameRect() {
